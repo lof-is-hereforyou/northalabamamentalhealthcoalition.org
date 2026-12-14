@@ -205,3 +205,7 @@ mark { background: #D6E7FF; color: inherit; padding: 0 0.1em; border-radius: 2px
 
 /* Placeholder content waiting on a decision; shown in the review copy only. */
 .todo { outline: 2px dashed var(--orange); outline-offset: 4px; }
+
+/* The round NAMHC "Here for You" logo (with the orange fish) is a square JPEG: show it as a circle. */
+.brand img, .hero .hero-logo { border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px var(--rule); }
+.hero .hero-logo { box-shadow: 0 10px 30px -12px rgba(20, 23, 28, .35); }
