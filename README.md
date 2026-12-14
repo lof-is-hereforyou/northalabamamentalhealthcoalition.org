@@ -73,3 +73,12 @@ At the switch: Settings → Pages → Custom domain `northalabamamentalhealthcoa
 then at GoDaddy DNS point the apex A records to 185.199.108.153, .109.153,
 .110.153, .111.153 and `www` (CNAME) to `lof-is-hereforyou.github.io`. Leave any
 mail records alone. Then tick "Enforce HTTPS".
+
+## Image credits
+
+- `assets/img/hero-people.jpg` (home page background): photo by Small Group
+  Network on Unsplash, https://unsplash.com/photos/bxiOjnbjRM0, Unsplash License
+  (free to use, credit appreciated, not required).
+- NAMHC logo and partner logos: the coalition's own and its partners'.
+- The stock photos on the old GoDaddy site were licensed for GoDaddy sites only
+  and were not copied.

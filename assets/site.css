@@ -221,3 +221,13 @@ mark { background: #D6E7FF; color: inherit; padding: 0 0.1em; border-radius: 2px
 .form-modal iframe { flex: 1 1 auto; width: 100%; border: 0; }
 .form-modal-alt { margin: 0; padding: 0.6rem 1.25rem; border-top: 1px solid var(--rule); }
 html.form-modal-open { overflow: hidden; }
+
+/* Home page hero: a faint photo of people behind the text.
+   Photo: Small Group Network on Unsplash (https://unsplash.com/photos/bxiOjnbjRM0), Unsplash License.
+   Keep the opacity low so the text stays easy to read. */
+.hero { position: relative; isolation: isolate; overflow: hidden; }
+.hero::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: url("img/hero-people.jpg") center 30% / cover no-repeat;
+  opacity: 0.14;
+}
