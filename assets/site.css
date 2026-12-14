@@ -225,9 +225,24 @@ html.form-modal-open { overflow: hidden; }
 /* Home page hero: a faint photo of people behind the text.
    Photo: Small Group Network on Unsplash (https://unsplash.com/photos/bxiOjnbjRM0), Unsplash License.
    Keep the opacity low so the text stays easy to read. */
-.hero { position: relative; isolation: isolate; overflow: hidden; }
-.hero::before {
+.hero, .photo-bg { position: relative; isolation: isolate; overflow: hidden; }
+.hero::before, .photo-bg::before {
   content: ""; position: absolute; inset: 0; z-index: -1;
   background: url("img/hero-people.jpg") center 30% / cover no-repeat;
   opacity: 0.14;
 }
+
+/* Other pages: the same faint photo, a different one on each page (not About).
+   All from Unsplash, Unsplash License (free to use, credit not required):
+   Stay Informed  - Christina @ wocintechchat.com M, https://unsplash.com/photos/jzonFmreWok
+   Minutes search - Antenna, https://unsplash.com/photos/cw-cj_nFa14
+   Resources      - Dorota Trzaska, https://unsplash.com/photos/1tAtO-9HYNM
+   Calendar       - Brock DuPont, https://unsplash.com/photos/-U_5mtNdPtA
+   Get Involved   - Hannah Busing, https://unsplash.com/photos/Zyx1bK9mqmA
+   Gap survey     - The Climate Reality Project, https://unsplash.com/photos/Hb6uWq0i4MI */
+.bg-stay-informed::before { background-image: url("img/bg-stay-informed.jpg"); background-position: center 35%; }
+.bg-search::before        { background-image: url("img/bg-search.jpg"); background-position: center 45%; }
+.bg-resources::before     { background-image: url("img/bg-resources.jpg"); background-position: center 60%; }
+.bg-calendar::before      { background-image: url("img/bg-calendar.jpg"); background-position: center 80%; }
+.bg-get-involved::before  { background-image: url("img/bg-get-involved.jpg"); background-position: center 50%; }
+.bg-gap-survey::before    { background-image: url("img/bg-gap-survey.jpg"); background-position: center 55%; }
