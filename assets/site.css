@@ -103,6 +103,11 @@ a:focus-visible, summary:focus-visible, button:focus-visible {
 .nav a { color: var(--ink-strong); font-weight: 500; font-size: 1rem; text-decoration: none; padding: 0.3rem 0; display: inline-block; }
 .nav a:hover { background: transparent; text-decoration: underline; text-decoration-color: var(--blue); }
 .nav a[aria-current="page"] { text-decoration: underline; text-decoration-color: var(--blue); text-decoration-thickness: 3px; }
+/* Get Involved is the call to action: a filled button in the menu (same deep blue as .btn). */
+.nav .nav-cta a { background: var(--blue-deep); color: #fff; font-weight: 600; padding: 0.35rem 1.1rem; border-radius: 999px; text-decoration: none; box-shadow: 0 2px 6px rgba(29,79,145,0.25); }
+.nav .nav-cta a:hover { background: var(--ink-strong); color: #fff; text-decoration: none; }
+.nav .nav-cta a[aria-current="page"] { text-decoration: none; box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--blue); }
+.nav .nav-cta a:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
 
 /* ---------- Sections ---------- */
 main > section { padding: clamp(2.25rem, 5vw, 3.75rem) 0; }
@@ -135,6 +140,22 @@ main > section.alt { background: var(--mist); }
 .impact li { max-width: none; background: #fff; border: 1px solid var(--rule); border-radius: 10px; padding: 1.25rem 1.4rem; }
 .impact h3 { font-size: 1.1rem; }
 .impact p { font-size: 1rem; }
+/* Same-size cards with "Read more" (assets/impact.js adds .impact-clamped;
+   without JavaScript every card shows its full text). */
+.impact-clamped { align-items: start; }
+.impact-clamped li { display: flex; flex-direction: column; }
+.impact-clamped .impact-short .impact-body { margin-bottom: calc(1.35rem + 1.6em); }
+.impact-clamped h3 { min-height: 2.5em; }
+.impact-clamped .impact-body { height: 9.6em; overflow: hidden; position: relative; }
+.impact-clamped .impact-body::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3.2em; background: linear-gradient(rgba(255,255,255,0), #fff); }
+.impact-clamped .impact-short .impact-body::after,
+.impact-clamped .is-open .impact-body::after { display: none; }
+.impact-clamped .is-open .impact-body { height: auto; overflow: visible; }
+.impact-more { align-self: flex-start; margin-top: 0.75rem; padding: 0.3rem 0; border: 0; background: none; font: inherit; font-weight: 600; color: var(--blue-deep); cursor: pointer; text-decoration: underline; text-decoration-color: var(--blue); text-underline-offset: 3px; }
+.impact-more::after { content: " \25BE"; }
+.impact-more[aria-expanded="true"]::after { content: " \25B4"; }
+.impact-more:hover { color: var(--ink-strong); }
+.impact-more:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 
 .meeting-box { border: 1px solid var(--rule); border-left: 5px solid var(--blue); border-radius: 8px; padding: 1.25rem 1.5rem; background: #fff; max-width: 46rem; }
 .meeting-box p:last-child { margin-bottom: 0; }
@@ -239,10 +260,14 @@ html.form-modal-open { overflow: hidden; }
    Resources      - Dorota Trzaska, https://unsplash.com/photos/1tAtO-9HYNM
    Calendar       - Brock DuPont, https://unsplash.com/photos/-U_5mtNdPtA
    Get Involved   - Hannah Busing, https://unsplash.com/photos/Zyx1bK9mqmA
-   Gap survey     - The Climate Reality Project, https://unsplash.com/photos/Hb6uWq0i4MI */
+   Gap survey     - The Climate Reality Project, https://unsplash.com/photos/Hb6uWq0i4MI
+   About          - Dylan Gillis, https://unsplash.com/photos/KdeqA3aTnBY */
 .bg-stay-informed::before { background-image: url("img/bg-stay-informed.jpg"); background-position: center 35%; }
 .bg-search::before        { background-image: url("img/bg-search.jpg"); background-position: center 45%; }
 .bg-resources::before     { background-image: url("img/bg-resources.jpg"); background-position: center 60%; }
 .bg-calendar::before      { background-image: url("img/bg-calendar.jpg"); background-position: center 80%; }
 .bg-get-involved::before  { background-image: url("img/bg-get-involved.jpg"); background-position: center 50%; }
+.bg-about::before         { background-image: url("img/bg-about.jpg"); background-position: center 40%; }
 .bg-gap-survey::before    { background-image: url("img/bg-gap-survey.jpg"); background-position: center 55%; }
+
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

@@ -79,14 +79,14 @@ mail records alone. Then tick "Enforce HTTPS".
 - `assets/img/hero-people.jpg` (home page background): photo by Small Group
   Network on Unsplash, https://unsplash.com/photos/bxiOjnbjRM0, Unsplash License
   (free to use, credit appreciated, not required).
-- `assets/img/bg-*.jpg` (faint page-title backgrounds, one per page except
-  About), all Unsplash License: Stay Informed by Christina @ wocintechchat.com M
+- `assets/img/bg-*.jpg` (faint page-title backgrounds, one per page), all Unsplash License: Stay Informed by Christina @ wocintechchat.com M
   (unsplash.com/photos/jzonFmreWok); Minutes search by Antenna
   (unsplash.com/photos/cw-cj_nFa14); Resources by Dorota Trzaska
   (unsplash.com/photos/1tAtO-9HYNM); Calendar by Brock DuPont
   (unsplash.com/photos/-U_5mtNdPtA); Get Involved by Hannah Busing
   (unsplash.com/photos/Zyx1bK9mqmA); Gap survey by The Climate Reality Project
-  (unsplash.com/photos/Hb6uWq0i4MI). To add one to a new page, add
+  (unsplash.com/photos/Hb6uWq0i4MI); About by Dylan Gillis
+  (unsplash.com/photos/KdeqA3aTnBY). To add one to a new page, add
   `photo-bg bg-<name>` to its `page-title` section and a `.bg-<name>` rule in
   site.css.
 - NAMHC logo and partner logos: the coalition's own and its partners'.
