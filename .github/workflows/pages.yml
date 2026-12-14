@@ -1,0 +1,60 @@
+# Publishes the NAMHC site to GitHub Pages from the `main` (live) branch.
+#
+# Only the public site is uploaded: the Sitebuilder (_editor/, edit.command),
+# notes and README are left out. Work happens on `staging`; the Sitebuilder's
+# "Go live" button copies staging to main, which runs this workflow.
+# Settings -> Pages -> Source must be "GitHub Actions".
+
+name: Publish site to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Assemble the public site
+        run: |
+          mkdir _site
+          rsync -a \
+            --exclude='.git/' --exclude='.github/' --exclude='_site/' \
+            --exclude='_editor/' --exclude='notes/' \
+            --exclude='*.command' --exclude='*.py' --exclude='*.md' \
+            --exclude='.gitignore' --exclude='.DS_Store' \
+            ./ _site/
+          touch _site/.nojekyll
+
+      - name: Check that nothing private is in the upload
+        run: |
+          if find _site \( -path '_site/_editor*' -o -path '_site/notes*' -o -name '*.command' -o -name '*.py' -o -name '*.md' \) | grep .; then
+            echo "Private files found in the upload; stopping." >&2
+            exit 1
+          fi
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

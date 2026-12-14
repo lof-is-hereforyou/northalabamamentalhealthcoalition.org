@@ -8,6 +8,22 @@ its github.io preview address and at the real domain.
 
 Moved from GoDaddy Website Builder in December 2026.
 
+## Editing: NAMHC Sitebuilder
+
+Double-click `edit.command` on the Mac. It opens http://localhost:8020 (the LOF
+Sitebuilder uses 8010, so both can run at once). Click text to edit it, click a
+picture to replace it, then **Publish to staging** (saves a version and pushes
+the `staging` branch; the public site does not change) and **Go live** (copies
+staging to `main`, which GitHub Pages publishes within a minute or two).
+`python3 _editor/editor.py --check` runs the same checks from the command line.
+
+The Sitebuilder is a copy of the one in the littleorangefish.org repo
+(`_editor/`). A fix to one usually belongs in both.
+
+Branches: `staging` = work in progress, `main` = live. Pages source is
+"GitHub Actions" (`.github/workflows/pages.yml`), which leaves `_editor/`,
+`edit.command` and `*.md` out of the public upload.
+
 ## Layout
 
 | Path | Page |
@@ -27,8 +43,10 @@ Moved from GoDaddy Website Builder in December 2026.
 
 ## Monthly update
 
-1. Add the PDF as `files/minutes/YYYY-MM-DD-namhc-minutes.pdf`.
-2. In `stay-informed/index.html`, add a line at the top of that year's list.
+1. Add the PDF as `files/minutes/YYYY-MM-DD-namhc-minutes.pdf` (copy it into
+   the folder in Finder).
+2. In `stay-informed/index.html`, add a line at the top of that year's list
+   (ask Claude, or copy the line above and change the date in the Sitebuilder).
 3. Any presentations go in `files/materials/` with a line under
    "Meeting and presentation materials" in `resources/index.html`.
 4. Minutes search: rebuild `minutes.json` with the Little Orange Fish site's
