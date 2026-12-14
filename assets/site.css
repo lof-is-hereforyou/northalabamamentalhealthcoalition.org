@@ -209,3 +209,15 @@ mark { background: #D6E7FF; color: inherit; padding: 0 0.1em; border-radius: 2px
 /* The round NAMHC "Here for You" logo (with the orange fish) is a square JPEG: show it as a circle. */
 .brand img, .hero .hero-logo { border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px var(--rule); }
 .hero .hero-logo { box-shadow: 0 10px 30px -12px rgba(20, 23, 28, .35); }
+
+/* ---------- Contact form pop-up (assets/form-modal.js) ---------- */
+.form-modal { width: min(44rem, calc(100vw - 1.5rem)); height: min(52rem, calc(100vh - 2rem)); padding: 0; border: 0; border-radius: 12px; box-shadow: 0 24px 60px -20px rgba(20, 23, 28, .5); display: none; flex-direction: column; }
+.form-modal[open] { display: flex; }
+.form-modal::backdrop { background: rgba(20, 23, 28, .6); }
+.form-modal-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem 1rem 0.75rem 1.25rem; border-bottom: 1px solid var(--rule); }
+.form-modal-top h2 { margin: 0; font-size: 1.2rem; }
+.form-modal-close { flex: none; width: 2.75rem; height: 2.75rem; font-size: 1.6rem; line-height: 1; border: 1px solid var(--rule); border-radius: 50%; background: #fff; cursor: pointer; }
+.form-modal-close:hover { border-color: var(--ink-strong); }
+.form-modal iframe { flex: 1 1 auto; width: 100%; border: 0; }
+.form-modal-alt { margin: 0; padding: 0.6rem 1.25rem; border-top: 1px solid var(--rule); }
+html.form-modal-open { overflow: hidden; }
