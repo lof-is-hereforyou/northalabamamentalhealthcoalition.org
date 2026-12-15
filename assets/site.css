@@ -81,17 +81,22 @@ a:focus-visible, summary:focus-visible, button:focus-visible {
 .note { color: var(--gray); font-size: 0.9375rem; }
 .lede { font-size: 1.2rem; }
 
-/* ---------- Crisis bar: static HTML on every page, no script ---------- */
-.crisis { background: var(--ink-strong); color: #fff; font-size: 1rem; line-height: 1.4; }
-.crisis .wrap {
-  display: flex; flex-wrap: wrap; align-items: baseline;
-  gap: 0.35rem 1.5rem; padding-top: 0.7rem; padding-bottom: 0.7rem;
-}
-.crisis strong { font-weight: 600; }
-.crisis a { color: #fff; text-decoration-color: var(--blue); }
-.crisis a:hover { background: transparent; text-decoration-thickness: 3px; }
+/* ---------- Crisis bar: static HTML on every page, no script ----------
+   Calm and quiet (2026-12-15, Daniel): one line on wide screens with soft dot separators;
+   on phones 988 leads the first line and the rest sits on a smaller second line.
+   Only "Call or text 988" keeps the strong underline. */
+.crisis { background: var(--ink-strong); color: #E5E7EB; font-size: 0.9375rem; line-height: 1.4; }
+.crisis .wrap { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; padding-top: 0.5rem; padding-bottom: 0.5rem; }
+.crisis p { margin: 0; max-width: none; }
+.crisis-lead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.6rem; }
+.crisis-more { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 0.75rem; }
+.crisis-more::before, .crisis-more > * + *::before { content: "\00B7"; margin-right: 0.75rem; display: inline-block; text-decoration: none; color: rgba(255, 255, 255, 0.4); }
+.crisis-more::before { margin-right: 0; }
+.crisis strong { color: #fff; font-weight: 600; }
+.crisis a { color: #fff; text-decoration-color: rgba(255, 255, 255, 0.35); text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+.crisis a:hover { background: transparent; text-decoration-color: #fff; }
 .crisis a:focus-visible { outline-color: #fff; }
-.crisis .crisis-main { font-weight: 700; }
+.crisis .crisis-main { font-weight: 700; text-decoration-color: var(--blue); text-decoration-thickness: 2px; }
 
 /* ---------- Header ---------- */
 .site-header { border-bottom: 1px solid var(--rule); background: #fff; position: sticky; top: 0; z-index: 5; }
@@ -377,8 +382,11 @@ html.form-modal-open { overflow: hidden; }
 /* Phones (2026-12-15): a tighter crisis bar, same numbers and links, so the page starts sooner. */
 @media (max-width: 40rem) {
   .crisis { font-size: 0.875rem; line-height: 1.35; }
-  .crisis .wrap { gap: 0.2rem 0.9rem; padding-top: 0.45rem; padding-bottom: 0.45rem; }
-  .crisis strong { flex-basis: 100%; }
+  .crisis .wrap { display: block; padding-top: 0.45rem; padding-bottom: 0.5rem; }
+  .crisis-lead { font-size: 1rem; }
+  .crisis-more { margin-top: 0.15rem; font-size: 0.78rem; gap: 0.1rem 0.45rem; }
+  .crisis-more::before { content: none; }
+  .crisis-more > * + *::before { margin-right: 0.45rem; }
   .calendar-embed { height: 32rem; }
 }
 
@@ -444,6 +452,7 @@ html { scroll-padding-top: 6rem; }
    (assets/nav.js) that opens the other pages as a full-width panel under the header.
    Without JavaScript the button stays hidden and the menu shows as a list, as before. */
 .nav-toggle { display: none; }
+:root { --nav-menu: 1; } /* assets/nav.js only folds the menu when this stylesheet has loaded */
 @media (max-width: 60rem) {
   .brand img { width: 2.5rem; height: 2.5rem; }
   .brand span { font-size: 0.9rem; max-width: 11rem; }
@@ -451,11 +460,12 @@ html { scroll-padding-top: 6rem; }
   .js-nav .site-header .wrap { gap: 0.5rem; }
   .js-nav .site-header .wrap { flex-wrap: nowrap; position: relative; }
   .js-nav .brand { flex: 1 1 auto; min-width: 0; gap: 0.55rem; }
-  .js-nav .brand span { max-width: 10.5rem; }
+  .js-nav .brand span { max-width: none; font-size: 0.8rem; line-height: 1.15; }
+  .js-nav .brand img { width: 2.25rem; height: 2.25rem; }
   .js-nav .nav { flex: none; order: 2; }
   .js-nav .nav ul { flex-wrap: nowrap; }
   .js-nav .nav li:not(.nav-cta) { display: none; }
-  .js-nav .nav .nav-cta a { padding: 0.45rem 0.8rem; font-size: 0.85rem; white-space: nowrap; }
+  .js-nav .nav .nav-cta a { padding: 0.45rem 0.7rem; font-size: 0.8rem; white-space: nowrap; }
   /* The button shows the three-line icon; "Menu" / "Close" is read out, not shown. */
   .nav-toggle-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .js-nav .nav-toggle {
@@ -487,8 +497,9 @@ html { scroll-padding-top: 6rem; }
 }
 @media (max-width: 60rem) and (prefers-reduced-motion: reduce) { .nav-toggle-icon, .nav-toggle-icon::before, .nav-toggle-icon::after { transition: none; } }
 @media (max-width: 22rem) {
-  .js-nav .brand img { width: 2.1rem; height: 2.1rem; }
-  .js-nav .brand span { font-size: 0.8rem; }
+  .js-nav .brand img { width: 2.5rem; height: 2.5rem; }
+  /* too narrow for the name beside the pill and the menu button: the seal carries it, the name stays for screen readers */
+  .js-nav .brand span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .js-nav .nav .nav-cta a { padding: 0.4rem 0.6rem; font-size: 0.8rem; }
   .js-nav .site-header .wrap { gap: 0.35rem; }
 }

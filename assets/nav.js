@@ -5,6 +5,8 @@
   var btn = document.querySelector('.nav-toggle');
   var nav = document.getElementById('main-nav');
   if (!btn || !nav) return;
+  // Only with the stylesheet that knows the menu (an old cached copy would show a bare button).
+  if (!getComputedStyle(document.documentElement).getPropertyValue('--nav-menu').trim()) return;
   var root = document.documentElement, label = btn.querySelector('.nav-toggle-label');
   root.classList.add('js-nav');
   btn.hidden = false;
