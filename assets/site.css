@@ -405,16 +405,26 @@ html { scroll-padding-top: 6rem; }
    latest-meeting card (2026-12-15). The Sitebuilder desk draws it (assets/img/meetings/
    YYYY-MM-DD.jpg) and puts the link right after the card; this grid moves it to the right.
    Under the card on narrower screens (and in browsers without :has). */
-.latest-slide { display: block; max-width: 30rem; margin: 0 0 1.75rem; border-radius: 12px; line-height: 0; }
-.latest-slide img { display: block; width: 100%; height: auto; border-radius: 12px; box-shadow: 0 10px 24px -14px rgba(20, 23, 28, 0.5); }
+/* "Pop" (Daniel 12-15): the slide sits on top of a small stack of slides (two faint layers
+   peeking out lower right, inside the same box, so the edges still line up with the card),
+   with an amber "Featured presentation" tag echoing the card's amber edge. */
+.latest-slide { position: relative; display: block; max-width: 30rem; margin: 0 0 1.75rem; padding: 0 12px 10px 0; border-radius: 10px; line-height: 0; text-decoration: none; }
+.latest-slide img { position: relative; z-index: 2; display: block; width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 10px; box-shadow: 0 8px 20px -14px rgba(20, 23, 28, 0.5); }
+.latest-slide::before, .latest-slide::after { content: ""; position: absolute; border-radius: 10px; border: 1px solid rgba(91, 42, 120, 0.18); }
+.latest-slide::before { z-index: 1; inset: 5px 6px 5px 6px; background: #E6DCEF; }
+.latest-slide::after { z-index: 0; inset: 10px 0 0 12px; background: #F1EBF6; }
+.latest-slide .slide-tag { position: absolute; z-index: 3; top: -0.7rem; left: 1rem; padding: 0.3rem 0.6rem; border-radius: 999px; background: var(--amber); color: #1F1A14; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; line-height: 1.2; text-transform: uppercase; box-shadow: 0 2px 6px rgba(20, 23, 28, 0.25); }
 .latest-slide:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
 @media (prefers-reduced-motion: no-preference) {
   .latest-slide { transition: transform 0.25s ease; }
   .latest-slide img { transition: box-shadow 0.25s ease; }
+  .latest-slide::before, .latest-slide::after { transition: transform 0.3s ease; }
   .latest-slide:hover { transform: translateY(-3px); }
   .latest-slide:hover img { box-shadow: 0 18px 30px -16px rgba(20, 23, 28, 0.55); }
+  .latest-slide:hover::before { transform: translate(2px, 1px) rotate(0.8deg); }
+  .latest-slide:hover::after { transform: translate(4px, 2px) rotate(1.6deg); }
 }
-@media (min-width: 60rem) {
+@media (min-width: 64rem) {
   #minutes > .wrap:has(> .latest-slide) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(18rem, 27rem); column-gap: 3rem; }
   #minutes > .wrap:has(> .latest-slide) > * { grid-column: 1 / -1; }
   #minutes > .wrap:has(> .latest-slide) > h2,
@@ -426,5 +436,5 @@ html { scroll-padding-top: 6rem; }
      right if needed so the title side stays in view. */
   #minutes > .wrap:has(> .latest-slide) { column-gap: 3.5rem; }
   #minutes > .wrap:has(> .latest-slide) > .latest-slide { grid-column: 2; grid-row: 3; align-self: stretch; max-width: none; margin: 0.5rem 0 1.75rem; contain: size; border-radius: 10px; }
-  #minutes > .wrap:has(> .latest-slide) > .latest-slide img { width: 100%; height: 100%; object-fit: cover; object-position: left center; border: 1px solid var(--rule); border-radius: 10px; }
+  #minutes > .wrap:has(> .latest-slide) > .latest-slide img { width: 100%; height: 100%; object-fit: cover; object-position: left center; }
 }

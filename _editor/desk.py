@@ -207,8 +207,9 @@ def render_minutes(entries, mats=None):
             deck = deck_for(d, mats)
             href, tab = (html.escape(deck["href"]), NEW_TAB) if deck else ("#materials-%s" % d, "")
             what = ("the " + html.escape(topic.split(" \u2013 ")[0].split(" - ")[0], quote=True) + " presentation") if topic else "the presentation"
-            label = ("Open " + what + (" (new tab)" if deck else "")) if deck else "See the presentation materials"
-            out.append('        <a class="latest-slide" href="%s"%s aria-label="%s"><img src="../%s" width="%d" height="%d" alt="Slide from %s"></a>'
+            # Starts with the tag's visible words, so the spoken name matches what people see.
+            label = "Featured presentation: " + (("open " + what + " (new tab)") if deck else "see the presentation materials")
+            out.append('        <a class="latest-slide" href="%s"%s aria-label="%s"><img src="../%s" width="%d" height="%d" alt="Slide from %s"><span class="slide-tag" aria-hidden="true">Featured presentation</span></a>'
                        % (href, tab, label, slide_rel(d), pic[0], pic[1], what))
     for i, (year, items) in enumerate(sorted(years.items(), reverse=True)):
         out.append('        <details class="year"%s>' % (" open" if i < 1 else ""))
