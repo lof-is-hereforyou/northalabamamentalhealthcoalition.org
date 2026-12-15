@@ -35,7 +35,8 @@
   <header class="site-header">
     <div class="wrap">
       <a class="brand" href="../../"><img src="../../assets/img/namhc-mark.jpg" width="160" height="160" alt=""><span>North Alabama Mental Health Coalition</span></a>
-      <nav class="nav" aria-label="Main">
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav" hidden><span class="nav-toggle-icon" aria-hidden="true"></span><span class="nav-toggle-label">Menu</span></button>
+      <nav class="nav" id="main-nav" aria-label="Main">
         <ul>
           <li><a href="../../">Home</a></li>
           <li><a href="../../stay-informed/">Stay Informed</a></li>
@@ -105,6 +106,7 @@
     </div>
   </footer>
   <script src="explorer.js" defer></script>
+  <script src="../../assets/nav.js" defer></script>
   <script src="../../assets/motion.js" defer></script>
 </body>
 </html>

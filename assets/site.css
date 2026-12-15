@@ -136,7 +136,7 @@ main > section > .wrap > div > h2::after { content: ""; display: block; width: 2
 .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.25rem; }
 
 .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem; }
-@media (max-width: 46rem) { .two-col { grid-template-columns: 1fr; } }
+@media (max-width: 46rem) { .two-col { grid-template-columns: minmax(0, 1fr); } }
 
 .goal-list { list-style: none; padding: 0; margin: 0; }
 .goal-list li { padding: 0.75rem 0 0.75rem 1rem; border-left: 3px solid var(--blue); margin-bottom: 0.75rem; }
@@ -437,4 +437,58 @@ html { scroll-padding-top: 6rem; }
   #minutes > .wrap:has(> .latest-slide) { column-gap: 3.5rem; }
   #minutes > .wrap:has(> .latest-slide) > .latest-slide { grid-column: 2; grid-row: 3; align-self: stretch; max-width: none; margin: 0.5rem 0 1.75rem; contain: size; border-radius: 10px; }
   #minutes > .wrap:has(> .latest-slide) > .latest-slide img { width: 100%; height: 100%; object-fit: cover; object-position: left center; }
+}
+
+/* ---------- Phone menu (2026-12-15, Daniel) ----------
+   Up to 60rem the header is one compact row: logo and name, Get Involved, and a Menu button
+   (assets/nav.js) that opens the other pages as a full-width panel under the header.
+   Without JavaScript the button stays hidden and the menu shows as a list, as before. */
+.nav-toggle { display: none; }
+@media (max-width: 60rem) {
+  .brand img { width: 2.5rem; height: 2.5rem; }
+  .brand span { font-size: 0.9rem; max-width: 11rem; }
+  .site-header .wrap { gap: 0.5rem 1rem; padding-top: 0.45rem; padding-bottom: 0.45rem; }
+  .js-nav .site-header .wrap { gap: 0.5rem; }
+  .js-nav .site-header .wrap { flex-wrap: nowrap; position: relative; }
+  .js-nav .brand { flex: 1 1 auto; min-width: 0; gap: 0.55rem; }
+  .js-nav .brand span { max-width: 10.5rem; }
+  .js-nav .nav { flex: none; order: 2; }
+  .js-nav .nav ul { flex-wrap: nowrap; }
+  .js-nav .nav li:not(.nav-cta) { display: none; }
+  .js-nav .nav .nav-cta a { padding: 0.45rem 0.8rem; font-size: 0.85rem; white-space: nowrap; }
+  /* The button shows the three-line icon; "Menu" / "Close" is read out, not shown. */
+  .nav-toggle-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .js-nav .nav-toggle {
+    order: 3; display: inline-flex; align-items: center; justify-content: center; flex: none; width: 2.75rem; height: 2.75rem; padding: 0;
+    border: 1px solid var(--rule); border-radius: 8px; background: #fff; color: var(--ink-strong);
+    font: inherit; font-weight: 600; font-size: 0.9rem; cursor: pointer;
+  }
+  .js-nav .nav-toggle:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  .nav-toggle-icon, .nav-toggle-icon::before, .nav-toggle-icon::after { display: block; width: 1.1rem; height: 2px; border-radius: 2px; background: currentColor; transition: transform 0.2s ease, background-color 0.2s ease; }
+  .nav-toggle-icon { position: relative; }
+  .nav-toggle-icon::before, .nav-toggle-icon::after { content: ""; position: absolute; left: 0; }
+  .nav-toggle-icon::before { top: -6px; }
+  .nav-toggle-icon::after { top: 6px; }
+  .nav-open .nav-toggle-icon { background: transparent; }
+  .nav-open .nav-toggle-icon::before { transform: translateY(6px) rotate(45deg); }
+  .nav-open .nav-toggle-icon::after { transform: translateY(-6px) rotate(-45deg); }
+
+  /* The open panel: every page, large tap targets, Get Involved last as a full-width button. */
+  .nav-open .nav ul {
+    position: absolute; left: 0; right: 0; top: 100%; z-index: 6; display: flex; flex-direction: column; gap: 0;
+    padding: 0.5rem var(--gutter, 1.25rem) 1.25rem; background: #fff; border-bottom: 1px solid var(--rule);
+    box-shadow: 0 18px 30px -20px rgba(20, 23, 28, 0.45);
+  }
+  .nav-open .nav li:not(.nav-cta) { display: block; border-bottom: 1px solid var(--rule); }
+  .nav-open .nav li a { display: block; padding: 0.9rem 0.25rem; font-size: 1.1rem; }
+  .nav-open .nav li.nav-cta { margin-top: 1rem; }
+  .nav-open .nav li.nav-cta a { display: block; text-align: center; padding: 0.8rem 1rem; font-size: 1.05rem; }
+  .nav-open .nav a[aria-current="page"] { text-decoration-thickness: 3px; }
+}
+@media (max-width: 60rem) and (prefers-reduced-motion: reduce) { .nav-toggle-icon, .nav-toggle-icon::before, .nav-toggle-icon::after { transition: none; } }
+@media (max-width: 22rem) {
+  .js-nav .brand img { width: 2.1rem; height: 2.1rem; }
+  .js-nav .brand span { font-size: 0.8rem; }
+  .js-nav .nav .nav-cta a { padding: 0.4rem 0.6rem; font-size: 0.8rem; }
+  .js-nav .site-header .wrap { gap: 0.35rem; }
 }
