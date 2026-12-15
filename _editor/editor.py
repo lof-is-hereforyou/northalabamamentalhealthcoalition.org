@@ -601,9 +601,9 @@ def api_link(d):
                 raise Problem("This link shows its email address. Click the address itself and change it there; the link follows the address shown.")
         new_href = internal_href(p, dest["rel"], dest["is_dir"], dest["frag"]) if dest["kind"] == "page" else dest["href"]
         tag = set_attr(src[ln["s"]:ln["e"]], "href", new_href)
-        if dest["kind"] == "web":
+        if new_tab(dest):
             tag = set_attr(set_attr(tag, "target", "_blank"), "rel", "noopener")
-        elif old_href.lower().startswith(("http://", "https://")):
+        elif old_href.lower().startswith(("http://", "https://")) or new_tab({"href": old_href.partition("#")[0]}):
             tag = remove_attr(remove_attr(tag, "target"), "rel")
         if p == page:
             this_href = new_href
@@ -683,7 +683,7 @@ def api_addlink(d):
         dial, shown = digits(new_href), digits(sel)
         if shown and shown != dial and "1" + shown != dial:
             raise Problem("These words show a phone number that is not the one the link would dial. Select words without a number, or use the same number.")
-    tag = '<a href="%s"%s>' % (html.escape(new_href, quote=True), ' target="_blank" rel="noopener"' if dest["kind"] == "web" else "")
+    tag = '<a href="%s"%s>' % (html.escape(new_href, quote=True), ' target="_blank" rel="noopener"' if new_tab(dest) else "")
     new_raw = raw[:pos[a]] + tag + raw[pos[a]:pos[b]] + "</a>" + raw[pos[b]:]
     before = snapshot([page])
     write(page, src[:t["s"]] + new_raw + src[t["e"]:])
@@ -842,6 +842,13 @@ def api_golive(d):
     git("branch", "-f", LIVE_BRANCH, WORK_BRANCH)
     git("fetch", "origin")
     return {"ok": True, "message": "The live branch now matches staging.", "detail": out}
+
+
+def new_tab(dest):
+    """Web links and links to files (PDF, Word, PowerPoint, Excel) open in a new tab."""
+    if dest.get("kind") == "web":
+        return True
+    return bool(re.search(r"\.(pdf|docx?|pptx?|xlsx?)$", dest.get("rel") or dest.get("href") or "", re.I))
 
 
 ACTIONS = {"text": api_text, "image": api_image, "link": api_link, "addlink": api_addlink, "unlink": api_unlink, "undo": api_undo, "discard": api_discard,

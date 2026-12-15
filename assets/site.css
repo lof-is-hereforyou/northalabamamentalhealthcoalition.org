@@ -180,6 +180,27 @@ main > section > .wrap > div > h2::after { content: ""; display: block; width: 2
 .files .kind { color: var(--gray); font-size: 0.875rem; }
 details.year { border-top: 1px solid var(--rule); padding: 0.75rem 0; }
 details.year summary { cursor: pointer; font-family: var(--display); font-weight: 700; font-size: 1.2rem; color: var(--ink-strong); }
+/* Minutes (2026-12-15): latest meeting card, short date links, a small PDF tag instead of plain text. */
+.latest-minutes { background: #fff; border: 1px solid var(--rule); border-left: 5px solid var(--amber); border-radius: 10px; padding: 1.25rem 1.5rem; margin: 1.5rem 0 1.75rem; max-width: 46rem; }
+.latest-minutes .eyebrow { margin: 0 0 0.2rem; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gray); }
+.latest-minutes h3 { margin: 0 0 0.5rem; font-size: 1.5rem; }
+.latest-minutes .latest-topic { margin: 0 0 1rem; }
+.latest-minutes .latest-action { margin: 0; }
+.latest-minutes .btn .kind { margin-left: 0.35rem; padding: 0.05rem 0.35rem; border: 1px solid rgba(255, 255, 255, 0.6); border-radius: 4px; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em; vertical-align: 0.12em; }
+.minutes-list li, .mat-meeting .files li { display: flex; align-items: baseline; gap: 0.6rem; }
+.minutes-list li > a:first-child, .mat-meeting .files li > a:first-child { margin-right: auto; }
+.minutes-list .mtag { flex: none; padding: 0.05rem 0.45rem; border-radius: 999px; background: var(--amber-soft); color: var(--ink-strong); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em; text-decoration: none; }
+.minutes-list .mtag:hover { background: var(--amber); }
+/* Meeting materials grouped by meeting, each with its minutes. */
+.mat-meeting { padding: 0.9rem 0 0.5rem; border-top: 1px solid var(--rule); }
+details.year > summary + .mat-meeting { border-top: 0; }
+.mat-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; }
+.mat-head h3 { margin: 0; font-size: 1.1rem; }
+.mat-minutes { font-size: 0.9375rem; font-weight: 600; }
+span.mat-minutes { color: var(--gray); font-weight: 400; }
+.mat-meeting .files { columns: 1; margin-top: 0.35rem; }
+.mat-meeting .files li { max-width: none; }
+.minutes-list .kind, .mat-meeting .kind, .mat-minutes .kind { flex: none; padding: 0.05rem 0.35rem; border: 1px solid var(--rule); border-radius: 4px; background: #fff; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em; }
 
 /* ---------- Partner logos ---------- */
 .logos { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: 1rem; }
@@ -311,3 +332,4 @@ html.form-modal-open { overflow: hidden; }
   .btn { transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease; }
   .btn:hover { transform: translateY(-1px); }
 }
+.mat-minutes .kind, .latest-minutes .btn .kind { display: inline-block; margin-left: 0.3rem; }

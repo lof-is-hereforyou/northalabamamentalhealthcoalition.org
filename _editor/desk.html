@@ -189,6 +189,8 @@
     var name = el('input', { type: 'text', id: key + '-n', value: it ? (isLogo ? it.name : it.title) : '' });
     var url = el('input', { type: 'url', id: key + '-u', placeholder: 'https://', value: it ? (isLogo ? it.url : (it.external ? it.href : '')) : '' });
     var file = el('input', { type: 'file', id: key + '-f', accept: isLogo ? '.png,.jpg,.jpeg,.svg' : '.pdf,.docx,.pptx,.xlsx' });
+    var isMtg = L.kind === 'meetings';
+    var when = isMtg ? el('input', { type: 'date', id: key + '-d', value: it ? it.date : '' }) : null;
     var move = null;
     if (isLogo && it) {
       move = el('select', { id: key + '-m' }, S.resources.filter(function (x) { return x.kind === 'logos'; }).map(function (x) {
@@ -202,9 +204,12 @@
         if (isLogo) body.name = name.value; else body.title = name.value;
         if (up) { body.data = up.data; body.filename = up.filename; }
         if (move) body.to = move.value;
+        if (when) body.date = when.value;
         post('res_save', body);
       });
     } } }, [
+      when ? el('label', { 'for': when.id, text: 'Meeting date' }) : null, when,
+      when ? el('span', { 'class': 'hint', text: 'The meeting where this was presented. It is listed under that meeting, next to its minutes.' }) : null,
       el('label', { 'for': name.id, text: isLogo ? 'Organization' : 'Title' }), name,
       el('label', { 'for': url.id, text: isLogo ? 'Website' : 'Or a web link' }), url,
       el('label', { 'for': file.id, text: isLogo ? (it ? 'New logo (optional)' : 'Logo') : (it ? 'New file (optional)' : 'File') }), file,
@@ -257,7 +262,7 @@
     S.resources.forEach(function (L) {
       var isLogo = L.kind === 'logos';
       var card = el('div', { 'class': 'card' }, [el('h2', { text: L.title + ' (' + L.items.length + ')' }),
-        el('p', { 'class': 'note', text: (isLogo ? 'Logo cards on the Resources page, in this order.' : 'On the ' + (L.page || 'Resources') + ' page. Newest first. New entries go to the top.') + ' Drag a row by its ⋮⋮ handle, or use the arrows, to reorder.' })]);
+        el('p', { 'class': 'note', text: (isLogo ? 'Logo cards on the Resources page, in this order.' : L.kind === 'meetings' ? 'On the Stay Informed page, grouped under each meeting date (newest first), with a link to that meeting\'s minutes.' : 'On the ' + (L.page || 'Resources') + ' page. Newest first. New entries go to the top.') + ' Drag a row by its ⋮⋮ handle, or use the arrows, to reorder.' })]);
       var addKey = L.id + ':new';
       card.appendChild(openForm === addKey ? resForm(L, null, -1)
         : el('p', null, [btn(isLogo ? 'Add an organization' : 'Add material', function () { openForm = addKey; render(); }, 'primary')]));
@@ -269,7 +274,7 @@
         var li = el('li', { 'data-name': label }, [
           el('span', { 'class': 'grip', title: 'Drag to reorder', 'aria-hidden': 'true', text: '⋮⋮' }),
           isLogo ? el('img', { 'class': 'logo', src: '/resources/' + it.img, alt: '' }) : null,
-          el('span', { 'class': 'grow' }, [label, el('span', { 'class': 'sub', text: isLogo ? it.url : (it.external ? it.href : it.href.replace('../', '') + ' · ' + it.kindlabel) })]),
+          el('span', { 'class': 'grow' }, [label, el('span', { 'class': 'sub', text: (it.date ? it.date + ' · ' : '') + (isLogo ? it.url : (it.external ? it.href : it.href.replace('../', '') + ' · ' + it.kindlabel)) })]),
           btn('↑', function () { post('res_move', { list: L.id, index: i, dir: 'up', expect: label }); }, null, 'Move ' + label + ' up'),
           btn('↓', function () { post('res_move', { list: L.id, index: i, dir: 'down', expect: label }); }, null, 'Move ' + label + ' down'),
           btn('Edit', function () { openForm = openForm === key ? null : key; render(); }, null, 'Edit ' + label),

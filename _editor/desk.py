@@ -24,10 +24,16 @@ MJSON = "stay-informed/search/minutes.json"
 MAX_MB = 25
 
 MINUTE_LI = re.compile(
-    r'<li><a href="\.\./files/minutes/(\d{4}-\d\d-\d\d)-namhc-minutes\.pdf">([^<]*)</a> <span class="kind">PDF</span></li>')
+    r'<li><a href="\.\./files/minutes/(\d{4}-\d\d-\d\d)-namhc-minutes\.pdf"[^>]*>([^<]*)</a>'
+    r'(?: <a class="mtag"[^>]*>[^<]*</a>)? <span class="kind">PDF</span></li>')
+# Meeting materials on Stay Informed: one <li data-date="YYYY-MM-DD"> per file, grouped by meeting on the page.
+MAT_LI = re.compile(r'<li data-date="(\d{4}-\d\d-\d\d)">(.*?)</li>', re.S)
+MAT_START = '<div class="mat-groups">'
+MAT_END = '</div><!-- /mat-groups -->'
 LOGO_LI = re.compile(
     r'<li><a href="([^"]+)" target="_blank" rel="noopener"><img src="([^"]+)" width="(\d+)" height="(\d+)" alt="" loading="lazy">([^<]*)</a></li>')
 FILE_LI = re.compile(r'<li><a href="([^"]+)"( target="_blank" rel="noopener")?>([^<]*)</a> <span class="kind">([^<]*)</span></li>')
+NEW_TAB = ' target="_blank" rel="noopener"'  # every file link opens in a new tab
 FILE_KINDS = {".pdf": "PDF", ".docx": "Word", ".pptx": "PowerPoint", ".xlsx": "Excel"}
 LOGO_KINDS = {".png", ".jpg", ".svg"}
 
@@ -118,8 +124,12 @@ def minute_label(date):
 
 
 def minutes_region(src):
+    """From the latest-meeting card (or the first year, on an older page) to the last year."""
     sec = src.find('<section class="alt" id="minutes">')
     a = src.find('<details class="year"', sec)
+    card = src.find('<div class="latest-minutes">', sec)
+    if 0 <= card < a:
+        a = card
     b = src.rfind("</details>", sec, src.find("</section>", sec)) + len("</details>")
     if sec < 0 or a < 0 or b < a:
         bad("The minutes list on the Stay Informed page has an unexpected layout. Ask Claude to look at it.")
@@ -128,21 +138,69 @@ def minutes_region(src):
 
 def minutes_entries(src):
     a, b = minutes_region(src)
-    return [{"date": m.group(1), "label": html.unescape(m.group(2))} for m in MINUTE_LI.finditer(src[a:b])]
+    seen, out = set(), []
+    for m in MINUTE_LI.finditer(src[a:b]):
+        if m.group(1) not in seen:
+            seen.add(m.group(1))
+            out.append({"date": m.group(1), "label": minute_label(m.group(1))})
+    return out
 
 
-def render_minutes(entries):
+def featured_topic(date):
+    """'Featured Presentation – <topic and presenters>' from the minutes search text, if it is there."""
+    try:
+        for m in tools().load_json()["meetings"]:
+            if m["date"] == date:
+                for s in m.get("sections", []):
+                    h = re.sub(r"^\s*\d+\.\s*", "", s.get("heading", ""))
+                    mm = re.match(r"featured presentation\s*[–—:-]\s*(.+)", h, re.I)
+                    if mm:
+                        return mm.group(1).strip()
+    except Exception:
+        pass
+    return ""
+
+
+def long_date(d):
+    y, m, day = (int(x) for x in d.split("-"))
+    return "%s %d, %d" % (MONTHS[m - 1], day, y)
+
+
+def render_minutes(entries, mats=None):
+    """Latest-meeting card, then one list per year (only the newest year open), short date labels."""
+    mats = mats or {}
+    entries = sorted(entries, key=lambda e: e["date"], reverse=True)
     years = {}
-    for e in sorted(entries, key=lambda e: e["date"], reverse=True):
+    for e in entries:
         years.setdefault(e["date"][:4], []).append(e)
     out = []
+    if entries:
+        d = entries[0]["date"]
+        y, m, day = (int(x) for x in d.split("-"))
+        topic = featured_topic(d)
+        out.append('        <div class="latest-minutes">')
+        out.append('          <p class="eyebrow">Latest meeting</p>')
+        out.append("          <h3>%s %d, %d</h3>" % (MONTHS[m - 1], day, y))
+        if topic:
+            out.append('          <p class="latest-topic"><strong>Featured presentation:</strong> %s</p>' % html.escape(topic, quote=False))
+        extra = ""
+        if len(mats.get(d, [])) == 1 and not mats[d][0].get("fixed"):
+            it = mats[d][0]
+            extra = ' <a class="btn btn-quiet" href="%s"%s>View the presentation</a>' % (html.escape(it["href"]), NEW_TAB)
+        elif mats.get(d):
+            extra = ' <a class="btn btn-quiet" href="#materials-%s">Presentation materials</a>' % d
+        out.append('          <p class="latest-action"><a class="btn" href="../files/minutes/%s-namhc-minutes.pdf" target="_blank" rel="noopener">Read the minutes <span class="kind">PDF</span></a>%s</p>' % (d, extra))
+        out.append("        </div>")
     for i, (year, items) in enumerate(sorted(years.items(), reverse=True)):
-        out.append('        <details class="year"%s>' % (" open" if i < 2 else ""))
+        out.append('        <details class="year"%s>' % (" open" if i < 1 else ""))
         out.append("          <summary>%s meeting minutes</summary>" % year)
-        out.append('          <ul class="files">')
+        out.append('          <ul class="files minutes-list">')
         for e in items:
-            out.append('            <li><a href="../files/minutes/%s-namhc-minutes.pdf">%s</a> <span class="kind">PDF</span></li>'
-                       % (e["date"], html.escape(e["label"], quote=False)))
+            yy, mo, dd = (int(x) for x in e["date"].split("-"))
+            tag = (' <a class="mtag" href="#materials-%s" aria-label="Materials from %s">Materials</a>' % (e["date"], long_date(e["date"]))
+                   if mats.get(e["date"]) else "")
+            out.append('            <li><a href="../files/minutes/%s-namhc-minutes.pdf" target="_blank" rel="noopener" aria-label="%s, PDF">%s %d</a>%s <span class="kind">PDF</span></li>'
+                       % (e["date"], minute_label(e["date"]), MONTHS[mo - 1], dd, tag))
         out.append("          </ul>")
         out.append("        </details>")
     return "\n".join(out).lstrip()
@@ -150,7 +208,79 @@ def render_minutes(entries):
 
 def write_minutes(src, entries):
     a, b = minutes_region(src)
-    E.write(STAY, src[:a] + render_minutes(entries) + src[b:])
+    src = src[:a] + render_minutes(entries, materials_by_date(src)) + src[b:]
+    E.write(STAY, refresh_materials(src, {e["date"] for e in entries}))
+
+
+# ------------------------------------------------ meeting materials (Stay Informed)
+def materials_region(src):
+    a = src.find(MAT_START)
+    if a < 0:
+        return None
+    a += len(MAT_START)
+    b = src.find(MAT_END, a)
+    return (a, b) if b >= 0 else None
+
+
+def materials_items(src):
+    r = materials_region(src)
+    if not r:
+        return []
+    out = []
+    for m in MAT_LI.finditer(src[r[0]:r[1]]):
+        it = item_of("files", "<li>%s</li>" % m.group(2))
+        it["date"] = m.group(1)
+        out.append(it)
+    return out
+
+
+def materials_by_date(src):
+    out = {}
+    for it in materials_items(src):
+        out.setdefault(it["date"], []).append(it)
+    return out
+
+
+def render_materials(items, minute_dates):
+    """Materials grouped by meeting (newest first), one fold per year (newest open), each with its minutes link."""
+    groups = {}
+    for it in sorted(items, key=lambda it: it["date"], reverse=True):
+        groups.setdefault(it["date"], []).append(it)
+    years = {}
+    for d in groups:
+        years.setdefault(d[:4], []).append(d)
+    out = [""]
+    for i, (year, dates) in enumerate(sorted(years.items(), reverse=True)):
+        out.append('        <details class="year"%s>' % (" open" if i < 1 else ""))
+        out.append("          <summary>%s meeting materials</summary>" % year)
+        for d in dates:
+            out.append('          <div class="mat-meeting" id="materials-%s">' % d)
+            link = ('<a class="mat-minutes" href="../files/minutes/%s-namhc-minutes.pdf" target="_blank" rel="noopener">Minutes <span class="kind">PDF</span></a>' % d
+                    if d in minute_dates else '<span class="mat-minutes">Minutes not posted yet</span>')
+            out.append('            <div class="mat-head"><h3>%s</h3> %s</div>' % (long_date(d), link))
+            out.append('            <ul class="files">')
+            for it in groups[d]:
+                inner = render_item("files", it)[len("<li>"):-len("</li>")]
+                out.append('              <li data-date="%s">%s</li>' % (d, inner))
+            out.append("            </ul>")
+            out.append("          </div>")
+        out.append("        </details>")
+    return "\n".join(out) + "\n        "
+
+
+def refresh_materials(src, minute_dates=None):
+    r = materials_region(src)
+    if not r:
+        return src
+    if minute_dates is None:
+        minute_dates = {e["date"] for e in minutes_entries(src)}
+    return src[:r[0]] + render_materials(materials_items(src), minute_dates) + src[r[1]:]
+
+
+def refresh_minutes(src):
+    """Re-draw the minutes list (Materials tags, latest card) after the materials changed."""
+    a, b = minutes_region(src)
+    return src[:a] + render_minutes(minutes_entries(src), materials_by_date(src)) + src[b:]
 
 
 def minutes_state():
@@ -182,7 +312,6 @@ def api_minutes_add(d):
     src = E.read(STAY)
     entries = [e for e in minutes_entries(src) if e["date"] != date]
     entries.append({"date": date, "label": minute_label(date)})
-    write_minutes(src, entries)
     note, pending = "", bm.load_pending()
     try:
         entry, problem = bm.meeting_entry(date, os.path.join(E.ROOT, rel))
@@ -200,6 +329,7 @@ def api_minutes_add(d):
         bm.save_pending(pending + [date])
         note = ("Not in the minutes search yet: %s. The PDF and the list are done; "
                 "ask Claude to add the waiting months to the search." % problem)
+    write_minutes(src, entries)
     E.record("minutes", before, {"kind": "minutes", "page": "Stay informed",
                                  "old": "(replaced the PDF)" if replacing else "",
                                  "new": minute_label(date), "note": note})
@@ -252,6 +382,12 @@ def resource_lists(srcs):
             if a < 0:
                 continue
             b = src.find("</section>", a)
+            r = materials_region(src) if sid == "meeting-materials" else None
+            h = re.search(r'<h2[^>]*>([^<]*)</h2>', src[a:b])
+            if r and h and a < r[0] < b:
+                out.append({"id": sid, "kind": "meetings", "title": html.unescape(h.group(1)),
+                            "page": pg, "s": r[0], "e": r[1]})
+                break
             m = re.search(r'<h2[^>]*>([^<]*)</h2>.*?<ul class="files">(.*?)</ul>', src[a:b], re.S)
             if m:
                 out.append({"id": sid, "kind": "files", "title": html.unescape(m.group(1)),
@@ -259,18 +395,22 @@ def resource_lists(srcs):
             break
     for L in out:
         src = srcs[L["page"]]
-        L["items"] = [item_of(L["kind"], t) for t in re.findall(r"<li>.*?</li>", src[L["s"]:L["e"]], re.S)]
+        if L["kind"] == "meetings":
+            L["items"] = materials_items(src)
+        else:
+            L["items"] = [item_of(L["kind"], t) for t in re.findall(r"<li>.*?</li>", src[L["s"]:L["e"]], re.S)]
     return out
 
 
 def item_of(kind, raw):
-    m = (LOGO_LI if kind == "logos" else FILE_LI).fullmatch(raw)
+    m = (LOGO_LI if kind == "logos" else FILE_LI).fullmatch(raw.strip())
     if not m:
         return {"raw": raw, "fixed": True}
     if kind == "logos":
         return {"url": html.unescape(m.group(1)), "img": m.group(2), "w": int(m.group(3)), "h": int(m.group(4)),
                 "name": html.unescape(m.group(5))}
-    return {"href": html.unescape(m.group(1)), "external": bool(m.group(2)), "title": html.unescape(m.group(3)),
+    href = html.unescape(m.group(1))
+    return {"href": href, "external": href.startswith(("http://", "https://")), "title": html.unescape(m.group(3)),
             "kindlabel": m.group(4)}
 
 
@@ -280,8 +420,9 @@ def render_item(kind, it):
     if kind == "logos":
         return ('<li><a href="%s" target="_blank" rel="noopener"><img src="%s" width="%d" height="%d" alt="" loading="lazy">%s</a></li>'
                 % (html.escape(it["url"]), html.escape(it["img"]), it["w"], it["h"], html.escape(it["name"], quote=False)))
+    # Files and web links both open in a new tab (Daniel, 2026-12-15).
     return ('<li><a href="%s"%s>%s</a> <span class="kind">%s</span></li>'
-            % (html.escape(it["href"]), ' target="_blank" rel="noopener"' if it["external"] else "",
+            % (html.escape(it["href"]), NEW_TAB,
                html.escape(it["title"], quote=False), html.escape(it["kindlabel"], quote=False)))
 
 
@@ -292,12 +433,17 @@ def write_lists(srcs, lists, changed_ids):
         edits = []
         for L in lists:
             if L["id"] in changed_ids and L["page"] == pg:
-                body = "".join("\n          " + render_item(L["kind"], it) for it in L["items"]) + "\n        "
+                if L["kind"] == "meetings":
+                    body = render_materials(L["items"], {e["date"] for e in minutes_entries(srcs[pg])})
+                else:
+                    body = "".join("\n          " + render_item(L["kind"], it) for it in L["items"]) + "\n        "
                 edits.append((L["s"], L["e"], body))
         if edits:
             src = srcs[pg]
             for s, e, body in sorted(edits, reverse=True):
                 src = src[:s] + body + src[e:]
+            if pg == STAY:
+                src = refresh_minutes(src)
             E.write(pg, src)
             srcs[pg] = src
     return srcs
@@ -442,11 +588,18 @@ def api_res_save(d):
         elif new:
             bad("Please choose a file, or give a web link.")
         it["title"] = title
+        if L["kind"] == "meetings":
+            date = (d.get("date") or "").strip()
+            try:
+                datetime.date.fromisoformat(date)
+            except ValueError:
+                bad("Please choose the date of the meeting where this was presented.")
+            it["date"] = date
         label = title
     if before is None:
         before = E.snapshot(touched + ([old_file] if old_file else []))
     if new:
-        pos = "top" if L["kind"] == "files" else d.get("pos", "end")
+        pos = "top" if L["kind"] != "logos" else d.get("pos", "end")
         L["items"].insert(0 if pos == "top" else len(L["items"]), it)
     else:
         L["items"][idx] = it

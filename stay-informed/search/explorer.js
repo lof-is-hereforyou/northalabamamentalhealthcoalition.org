@@ -60,6 +60,7 @@
       var src = el('p', 'mx-source');
       var a = el('a', null, m.pdf ? 'Official minutes for this meeting (PDF)' : 'Meeting minutes');
       a.href = m.pdf || '../#minutes';
+      if (m.pdf) { a.target = '_blank'; a.rel = 'noopener'; }
       
       src.appendChild(a); box.appendChild(src);
       if (ts.length) box.appendChild(el('p', 'note', secs.length + ' of ' + m.sections.length + ' sections match'));
