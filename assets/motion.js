@@ -19,11 +19,12 @@
       if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
     });
   }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
-  // A link to a spot on the page (#latest-meeting) shows that section at once, without
+  // A link to a spot on the page (#minutes) shows that section at once, without
   // the fade, so the page lands exactly on it.
-  var t = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  var id = location.hash.length > 1 && decodeURIComponent(location.hash.slice(1));
+  var t = id && document.getElementById(id === 'latest-meeting' ? 'minutes' : id);
   els.forEach(function (el) {
-    if (t && el.contains(t)) { el.style.transition = 'none'; el.classList.add('in'); }
+    if (t && (el.contains(t) || t.contains(el))) { el.style.transition = 'none'; el.classList.add('in'); }
     else if (el.getBoundingClientRect().top < window.innerHeight * 0.92) el.classList.add('in');
     else io.observe(el);
   });

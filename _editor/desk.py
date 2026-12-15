@@ -184,7 +184,7 @@ def render_minutes(entries, mats=None):
         d = entries[0]["date"]
         y, m, day = (int(x) for x in d.split("-"))
         topic = featured_topic(d)
-        out.append('        <div class="latest-minutes" id="latest-meeting">')  # linked from emails and /minutes/
+        out.append('        <div class="latest-minutes">')
         out.append('          <p class="eyebrow">Latest meeting</p>')
         out.append("          <h3>%s %d, %d</h3>" % (MONTHS[m - 1], day, y))
         if topic:

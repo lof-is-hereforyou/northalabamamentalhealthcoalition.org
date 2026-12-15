@@ -382,9 +382,21 @@ html.form-modal-open { overflow: hidden; }
   .calendar-embed { height: 32rem; }
 }
 
-/* Links to a spot on a page (for example /stay-informed/#latest-meeting) stop below the
+/* Links to a spot on a page (for example /stay-informed/#minutes) stop below the
    sticky header. assets/anchors.js sets the exact height; these are the fallbacks. */
 html { scroll-padding-top: 6rem; }
 @media (max-width: 64rem) { html { scroll-padding-top: 9rem; } }
 @media (max-width: 40rem) { html { scroll-padding-top: 11rem; } }
 @media (max-width: 22rem) { html { scroll-padding-top: 14rem; } }
+
+/* Whole rows open their file (2026-12-15, Daniel): in the minutes, materials and resource
+   lists the row's first link stretches over the row, so the PDF tag and the empty space
+   open the same file. Other links in a row (the Materials tag) sit above it and keep
+   working. Markup is unchanged, so the Sitebuilder desk needs nothing new. */
+.files li, .res-list li { position: relative; }
+.files li > a:first-child::after, .res-list li > a:first-child::after { content: ""; position: absolute; inset: 0; z-index: 0; border-radius: 6px; }
+.files li > a:not(:first-child), .res-list li > a:not(:first-child) { position: relative; z-index: 1; }
+.files li:hover, .res-list li:hover { background: rgba(240, 160, 75, 0.08); }
+.files li > a:first-child:focus-visible { outline: none; }
+.files li > a:first-child:focus-visible::after, .res-list li > a:first-child:focus-visible::after { outline: 3px solid var(--blue, #1F4E96); outline-offset: 1px; }
+.files li .kind, .res-list li .kind { cursor: pointer; }
