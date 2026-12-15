@@ -379,6 +379,8 @@ def parse(path):
 
 HERE_ROOT = os.path.dirname(os.path.dirname(HERE))
 MJSON = os.path.join(HERE_ROOT, "stay-informed", "search", "minutes.json")
+# A small headings-only copy the minutes search shows first, while the full text loads.
+MJSON_INDEX = os.path.join(HERE_ROOT, "stay-informed", "search", "minutes-index.json")
 PENDING = os.path.join(os.path.dirname(HERE), "minutes-pending.json")
 
 
@@ -407,6 +409,11 @@ def save_json(data):
     data["through"] = data["meetings"][-1]["date"] if data["meetings"] else None
     with open(MJSON, "w", encoding="utf-8") as fh:
         json.dump(data, fh, ensure_ascii=False, separators=(",", ":"))
+    index = {"through": data["through"], "meetings": [
+        {"date": m["date"], "pdf": m.get("pdf"), "sections": [{"heading": s.get("heading", ""), "text": []} for s in m.get("sections", [])]}
+        for m in data["meetings"]]}
+    with open(MJSON_INDEX, "w", encoding="utf-8") as fh:
+        json.dump(index, fh, ensure_ascii=False, separators=(",", ":"))
 
 
 def load_pending():

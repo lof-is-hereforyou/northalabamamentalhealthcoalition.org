@@ -1,6 +1,12 @@
 /* Gentle motion for the NAMHC site (2026-12-15).
    Sections fade up as they scroll into view. Nothing moves for visitors who ask their
    device for reduced motion, and without JavaScript everything simply shows. */
+/* Footer: keep the copyright year current. */
+(function () {
+  var y = document.querySelectorAll('.this-year'), now = String(new Date().getFullYear());
+  for (var i = 0; i < y.length; i++) y[i].textContent = now;
+})();
+
 (function () {
   var root = document.documentElement;
   if (!('IntersectionObserver' in window)) return;

@@ -373,3 +373,11 @@ html.form-modal-open { overflow: hidden; }
 .meeting-box .next-date-text { display: flex; flex-wrap: wrap; column-gap: 0.6rem; }
 .meeting-box .nd-date, .meeting-box .nd-time { white-space: nowrap; }
 .meeting-box .nd-time { color: var(--ink); font-weight: 600; }
+
+/* Phones (2026-12-15): a tighter crisis bar, same numbers and links, so the page starts sooner. */
+@media (max-width: 40rem) {
+  .crisis { font-size: 0.875rem; line-height: 1.35; }
+  .crisis .wrap { gap: 0.2rem 0.9rem; padding-top: 0.45rem; padding-bottom: 0.45rem; }
+  .crisis strong { flex-basis: 100%; }
+  .calendar-embed { height: 32rem; }
+}

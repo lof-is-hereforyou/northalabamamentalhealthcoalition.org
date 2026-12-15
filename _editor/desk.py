@@ -21,6 +21,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 STAY = "stay-informed/index.html"
 RES = "resources/index.html"
 MJSON = "stay-informed/search/minutes.json"
+MJSON_INDEX = "stay-informed/search/minutes-index.json"
 MAX_MB = 25
 
 MINUTE_LI = re.compile(
@@ -363,7 +364,7 @@ def api_minutes_add(d):
     bm = tools()
     rel = "files/minutes/%s-namhc-minutes.pdf" % date
     replacing = os.path.exists(os.path.join(E.ROOT, rel))
-    before = E.snapshot([STAY, MJSON, rel, os.path.relpath(bm.PENDING, E.ROOT)])
+    before = E.snapshot([STAY, MJSON, MJSON_INDEX, rel, os.path.relpath(bm.PENDING, E.ROOT)])
     save_bytes(rel, raw)
     src = E.read(STAY)
     entries = [e for e in minutes_entries(src) if e["date"] != date]
@@ -400,7 +401,7 @@ def api_minutes_remove(d):
     if date not in {e["date"] for e in entries}:
         bad("That month is not in the list. Reload this page.")
     rel = "files/minutes/%s-namhc-minutes.pdf" % date
-    before = E.snapshot([STAY, MJSON, rel, os.path.relpath(bm.PENDING, E.ROOT)])
+    before = E.snapshot([STAY, MJSON, MJSON_INDEX, rel, os.path.relpath(bm.PENDING, E.ROOT)])
     write_minutes(src, [e for e in entries if e["date"] != date])
     data = bm.load_json()
     data["meetings"] = [m for m in data["meetings"] if m["date"] != date]
@@ -580,10 +581,39 @@ def save_logo(raw, filename, name):
     if not size:
         bad("That logo file could not be read. Try saving it again as PNG.")
     w, h = size
-    scale = min(1.0, 400.0 / w, 300.0 / h)
     rel = unique("assets/img/partners", slug(name), ext)
+    if ext != ".svg":
+        raw, w, h = shrink_logo(raw, ext, w, h)
+    scale = min(1.0, LOGO_BOX[0] / w, LOGO_BOX[1] / h)
     save_bytes(rel, raw)
     return rel, max(1, int(round(w * scale))), max(1, int(round(h * scale)))
+
+
+LOGO_BOX = (360.0, 120.0)  # tiles show logos 56px tall: twice that keeps them sharp on retina screens
+
+
+def shrink_logo(raw, ext, w, h):
+    """Scale a PNG/JPG logo down to LOGO_BOX, if Pillow is installed on this Mac; otherwise keep it as sent."""
+    try:
+        from PIL import Image
+        import io
+    except Exception:
+        return raw, w, h
+    try:
+        im = Image.open(io.BytesIO(raw))
+        im.load()
+        s = min(1.0, LOGO_BOX[0] / im.width, LOGO_BOX[1] / im.height)
+        if s >= 1.0:
+            return raw, w, h
+        im = im.resize((max(1, round(im.width * s)), max(1, round(im.height * s))), Image.LANCZOS)
+        out = io.BytesIO()
+        if ext == ".png":
+            im.save(out, "PNG", optimize=True)
+        else:
+            im.convert("RGB").save(out, "JPEG", quality=85, optimize=True, progressive=True)
+        return out.getvalue(), im.width, im.height
+    except Exception:
+        return raw, w, h
 
 
 def api_res_save(d):

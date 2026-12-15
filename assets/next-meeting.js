@@ -58,6 +58,25 @@ var NAMHC_MEETING_CHANGES = {
     'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
   var icsHref = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics);
 
+  // Search engines: describe the next meeting as an event (only once per page).
+  if (!document.getElementById('namhc-event-ld')) {
+    var iso = function (t) { return t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate()) + 'T' + pad(t.getHours()) + ':' + pad(t.getMinutes()) + ':00'; };
+    var tz = -start.getTimezoneOffset(), off = (tz >= 0 ? '+' : '-') + pad(Math.floor(Math.abs(tz) / 60)) + ':' + pad(Math.abs(tz) % 60);
+    var ld = document.createElement('script');
+    ld.type = 'application/ld+json'; ld.id = 'namhc-event-ld';
+    ld.textContent = JSON.stringify({
+      '@context': 'https://schema.org', '@type': 'Event', name: title,
+      description: 'Monthly meeting, 11:00 AM to 12:00 PM, followed by 30 minutes of collaboration and action planning. Open to anyone committed to improving mental health care.',
+      startDate: iso(start) + off, endDate: iso(end) + off,
+      eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode', eventStatus: 'https://schema.org/EventScheduled',
+      isAccessibleForFree: true,
+      location: { '@type': 'Place', name: 'Community Room, WellStone',
+        address: { '@type': 'PostalAddress', streetAddress: '4040 Memorial Parkway SW', addressLocality: 'Huntsville', addressRegion: 'AL', postalCode: '35802', addressCountry: 'US' } },
+      organizer: { '@type': 'Organization', name: 'North Alabama Mental Health Coalition', url: 'https://northalabamamentalhealthcoalition.org/' }
+    });
+    document.head.appendChild(ld);
+  }
+
   [].forEach.call(boxes, function (box) {
     var when = box.querySelector('.next-date');
     if (when) {

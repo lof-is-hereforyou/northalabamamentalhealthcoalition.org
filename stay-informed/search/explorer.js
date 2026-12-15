@@ -44,6 +44,8 @@
   }
 
   function render() {
+    if (!data) return;
+    if (!full && input.value.trim()) { statusEl.textContent = 'Searching the minutes…'; return; }
     var ts = terms(input.value), shown = 0, hits = 0;
     results.textContent = '';
     data.meetings.slice().reverse().forEach(function (m) {
@@ -91,10 +93,20 @@
   form.addEventListener('submit', function (e) { e.preventDefault(); render(); });
   var timer; input.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(render, 200); });
 
-  fetch('minutes.json').then(function (r) { if (!r.ok) throw new Error(); return r.json(); }).then(function (d) {
+  // Show the meetings and their headings at once from the small index, then load the full text
+  // (about 600 KB) in the background. A search waits for the full text.
+  var full = false, q0 = new URLSearchParams(location.search).get('q');
+  if (q0) input.value = q0;
+  function getJSON(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(); return r.json(); }); }
+  getJSON('minutes-index.json').then(function (d) {
+    if (full) return;
     data = d; yearButtons();
-    var q = new URLSearchParams(location.search).get('q'); if (q) input.value = q;
-    render();
+    if (!input.value.trim()) render(); else statusEl.textContent = 'Searching the minutes…';
+  }).catch(function () {});
+  getJSON('minutes.json').then(function (d) {
+    var first = !data; full = true; data = d;
+    if (first) yearButtons();
+    if (input.value.trim() || first || !results.querySelector('details[open]')) render();
   }).catch(function () {
     statusEl.textContent = 'The minutes could not be loaded. You can read every PDF on the Stay Informed page.';
   });
