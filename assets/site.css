@@ -205,9 +205,25 @@ span.mat-minutes { color: var(--gray); font-weight: 400; }
 /* ---------- Partner logos ---------- */
 .logos { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: 1rem; }
 .logos li { max-width: none; }
-.logos a { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 0.5rem; height: 100%; padding: 0.9rem; border: 1px solid var(--rule); border-radius: 10px; text-decoration: none; color: var(--ink); font-size: 0.875rem; text-align: center; line-height: 1.3; background: #fff; }
-.logos a:hover { border-color: var(--blue); background: #fff; }
-.logos img { height: 4.5rem; width: auto; max-width: 100%; object-fit: contain; }
+/* Uniform partner tiles (2026-12-15): same logo height on a soft cream tile, muted until pointed at. */
+.logos a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.6rem; height: 100%; min-height: 8.5rem; padding: 1rem 0.9rem; border: 1px solid transparent; border-radius: 12px; text-decoration: none; color: var(--gray); font-size: 0.8125rem; text-align: center; line-height: 1.3; background: var(--cream); }
+.logos a:hover, .logos a:focus-visible { border-color: var(--amber-soft); background: #fff; color: var(--ink-strong); }
+.logos img { height: 3.5rem; width: auto; max-width: 100%; object-fit: contain; filter: grayscale(1); opacity: 0.75; transition: filter 0.25s ease, opacity 0.25s ease; mix-blend-mode: multiply; }
+.logos a:hover img, .logos a:focus-visible img { filter: none; opacity: 1; }
+/* One wall: the four group lists flow into a single grid; the group names become chips (assets/partners.js). */
+.partner-wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: 1rem; margin-top: 1.25rem; }
+.partner-wall > .logos { display: contents; }
+.partner-wall > .partner-group { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.partner-wall li[hidden] { display: none; }
+.partner-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+.partner-chips button { font: inherit; font-size: 0.875rem; font-weight: 600; padding: 0.35rem 0.9rem; border: 1px solid var(--rule); border-radius: 999px; background: #fff; color: var(--ink-strong); cursor: pointer; }
+.partner-chips button:hover { border-color: var(--amber); }
+.partner-chips button[aria-pressed="true"] { background: var(--blue-deep); border-color: var(--blue-deep); color: #fff; }
+.partner-cta { margin: 1.75rem 0 0; font-weight: 600; }
+/* In the Sitebuilder the groups show with their names, so each can be edited in place. */
+html.lofed-edit .partner-wall { display: block; }
+html.lofed-edit .partner-wall > .logos { display: grid; }
+html.lofed-edit .partner-wall > .partner-group { position: static; width: auto; height: auto; clip: auto; margin: 1.5rem 0 0; font-size: 1rem; }
 
 .crisis-box { background: var(--blue-wash); border-radius: 10px; padding: 1.25rem 1.5rem; max-width: 46rem; }
 .crisis-box p:last-child { margin-bottom: 0; }
@@ -333,3 +349,14 @@ html.form-modal-open { overflow: hidden; }
   .btn:hover { transform: translateY(-1px); }
 }
 .mat-minutes .kind, .latest-minutes .btn .kind { display: inline-block; margin-left: 0.3rem; }
+
+/* Resource materials grouped by need (2026-12-15): source and month in grey, then who it is for. */
+.res-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1.75rem 2.5rem; margin-top: 1.5rem; }
+.res-group h3 { margin: 0 0 0.4rem; font-size: 1.1rem; padding-bottom: 0.4rem; border-bottom: 2px solid var(--amber-soft); }
+.res-list { list-style: none; padding: 0; margin: 0; }
+.res-list li { max-width: none; padding: 0.7rem 0; border-bottom: 1px solid var(--rule); }
+.res-list li:last-child { border-bottom: 0; }
+.res-list a { font-weight: 600; }
+.res-list .kind { display: inline-block; margin-left: 0.4rem; padding: 0.05rem 0.35rem; border: 1px solid var(--rule); border-radius: 4px; background: #fff; color: var(--gray); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em; vertical-align: 0.1em; }
+.res-list .res-meta { display: block; margin-top: 0.15rem; color: var(--gray); font-size: 0.85rem; }
+.res-list .res-desc { display: block; margin-top: 0.25rem; font-size: 0.9375rem; }

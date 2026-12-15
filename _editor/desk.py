@@ -33,6 +33,11 @@ MAT_END = '</div><!-- /mat-groups -->'
 LOGO_LI = re.compile(
     r'<li><a href="([^"]+)" target="_blank" rel="noopener"><img src="([^"]+)" width="(\d+)" height="(\d+)" alt="" loading="lazy">([^<]*)</a></li>')
 FILE_LI = re.compile(r'<li><a href="([^"]+)"( target="_blank" rel="noopener")?>([^<]*)</a> <span class="kind">([^<]*)</span></li>')
+# Resource materials on Resources: grouped by need, each with a source/month line and a one-line description.
+CAT_LI = re.compile(r'<li data-cat="([^"]*)"><a href="([^"]+)"( target="_blank" rel="noopener")?>([^<]*)</a> <span class="kind">([^<]*)</span>'
+                    r'(?:<span class="res-meta">([^<]*)</span>)?(?:<span class="res-desc">([^<]*)</span>)?</li>')
+CAT_START = '<div class="res-groups">'
+CAT_END = '</div><!-- /res-groups -->'
 NEW_TAB = ' target="_blank" rel="noopener"'  # every file link opens in a new tab
 FILE_KINDS = {".pdf": "PDF", ".docx": "Word", ".pptx": "PowerPoint", ".xlsx": "Excel"}
 LOGO_KINDS = {".png", ".jpg", ".svg"}
@@ -212,6 +217,57 @@ def write_minutes(src, entries):
     E.write(STAY, refresh_materials(src, {e["date"] for e in entries}))
 
 
+# ------------------------------------------------ resource materials by need (Resources)
+def catalog_region(src):
+    a = src.find(CAT_START)
+    if a < 0:
+        return None
+    a += len(CAT_START)
+    b = src.find(CAT_END, a)
+    return (a, b) if b >= 0 else None
+
+
+def catalog_items(src):
+    r = catalog_region(src)
+    if not r:
+        return []
+    out = []
+    for raw in re.findall(r'<li data-cat=.*?</li>', src[r[0]:r[1]], re.S):
+        m = CAT_LI.fullmatch(raw.strip())
+        if not m:
+            out.append({"raw": raw.strip(), "fixed": True, "cat": "Other"})
+            continue
+        href = html.unescape(m.group(2))
+        out.append({"cat": html.unescape(m.group(1)), "href": href, "external": href.startswith(("http://", "https://")),
+                    "title": html.unescape(m.group(4)), "kindlabel": m.group(5),
+                    "meta": html.unescape(m.group(6) or ""), "desc": html.unescape(m.group(7) or "")})
+    return out
+
+
+def render_catalog(items):
+    """One block per need, in the order the needs first appear; items keep their order inside a need."""
+    cats = {}
+    for it in items:
+        cats.setdefault(it.get("cat") or "Other", []).append(it)
+    out = [""]
+    for cat, its in cats.items():
+        out.append('          <div class="res-group">')
+        out.append("            <h3>%s</h3>" % html.escape(cat, quote=False))
+        out.append('            <ul class="res-list">')
+        for it in its:
+            if it.get("fixed"):
+                out.append("              " + it["raw"])
+                continue
+            meta = '<span class="res-meta">%s</span>' % html.escape(it["meta"], quote=False) if it.get("meta") else ""
+            desc = '<span class="res-desc">%s</span>' % html.escape(it["desc"], quote=False) if it.get("desc") else ""
+            out.append('              <li data-cat="%s"><a href="%s"%s>%s</a> <span class="kind">%s</span>%s%s</li>'
+                       % (html.escape(it["cat"]), html.escape(it["href"]), NEW_TAB, html.escape(it["title"], quote=False),
+                          html.escape(it["kindlabel"], quote=False), meta, desc))
+        out.append("            </ul>")
+        out.append("          </div>")
+    return "\n".join(out) + "\n        "
+
+
 # ------------------------------------------------ meeting materials (Stay Informed)
 def materials_region(src):
     a = src.find(MAT_START)
@@ -372,7 +428,7 @@ def resource_lists(srcs):
     src = srcs[RES]
     part = src.find('id="partners"')
     end = src.find("</section>", part)
-    for m in re.finditer(r'<h2[^>]*>([^<]*)</h2>\s*<ul class="logos">(.*?)</ul>', src[part:end], re.S):
+    for m in re.finditer(r'<h[23][^>]*>([^<]*)</h[23]>\s*<ul class="logos">(.*?)</ul>', src[part:end], re.S):
         out.append({"id": "logos-%d" % len(out), "kind": "logos", "title": html.unescape(m.group(1)),
                     "page": RES, "s": part + m.start(2), "e": part + m.end(2)})
     for sid in ("resource-materials", "meeting-materials"):
@@ -382,11 +438,11 @@ def resource_lists(srcs):
             if a < 0:
                 continue
             b = src.find("</section>", a)
-            r = materials_region(src) if sid == "meeting-materials" else None
+            r = materials_region(src) if sid == "meeting-materials" else catalog_region(src)
             h = re.search(r'<h2[^>]*>([^<]*)</h2>', src[a:b])
             if r and h and a < r[0] < b:
-                out.append({"id": sid, "kind": "meetings", "title": html.unescape(h.group(1)),
-                            "page": pg, "s": r[0], "e": r[1]})
+                out.append({"id": sid, "kind": "meetings" if sid == "meeting-materials" else "catalog",
+                            "title": html.unescape(h.group(1)), "page": pg, "s": r[0], "e": r[1]})
                 break
             m = re.search(r'<h2[^>]*>([^<]*)</h2>.*?<ul class="files">(.*?)</ul>', src[a:b], re.S)
             if m:
@@ -397,6 +453,8 @@ def resource_lists(srcs):
         src = srcs[L["page"]]
         if L["kind"] == "meetings":
             L["items"] = materials_items(src)
+        elif L["kind"] == "catalog":
+            L["items"] = catalog_items(src)
         else:
             L["items"] = [item_of(L["kind"], t) for t in re.findall(r"<li>.*?</li>", src[L["s"]:L["e"]], re.S)]
     return out
@@ -435,6 +493,8 @@ def write_lists(srcs, lists, changed_ids):
             if L["id"] in changed_ids and L["page"] == pg:
                 if L["kind"] == "meetings":
                     body = render_materials(L["items"], {e["date"] for e in minutes_entries(srcs[pg])})
+                elif L["kind"] == "catalog":
+                    body = render_catalog(L["items"])
                 else:
                     body = "".join("\n          " + render_item(L["kind"], it) for it in L["items"]) + "\n        "
                 edits.append((L["s"], L["e"], body))
@@ -595,10 +655,20 @@ def api_res_save(d):
             except ValueError:
                 bad("Please choose the date of the meeting where this was presented.")
             it["date"] = date
+        if L["kind"] == "catalog":
+            it["cat"] = text_in(d.get("cat"), "group (for example Housing, food and basic needs)", 60)
+            it["meta"] = E.norm(d.get("meta") or "")[:80]
+            it["desc"] = E.norm(d.get("desc") or "")[:240]
         label = title
     if before is None:
         before = E.snapshot(touched + ([old_file] if old_file else []))
-    if new:
+    if L["kind"] == "catalog" and (new or L["items"][idx].get("cat") != it["cat"]):
+        # Put it first in its group (a new group goes last), so the groups keep their order.
+        if not new:
+            del L["items"][idx]
+        same = [i for i, x in enumerate(L["items"]) if x.get("cat") == it["cat"]]
+        L["items"].insert(same[0] if same else len(L["items"]), it)
+    elif new:
         pos = "top" if L["kind"] != "logos" else d.get("pos", "end")
         L["items"].insert(0 if pos == "top" else len(L["items"]), it)
     else:
