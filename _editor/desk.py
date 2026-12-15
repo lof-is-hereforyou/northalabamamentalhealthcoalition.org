@@ -73,11 +73,12 @@ def remove_file(rel):
         os.remove(p)
 
 
-def referenced(rel, skip_page=None, skip_html=None):
-    """Is files/x.pdf (or an image) still linked from any page?"""
+def referenced(rel, after=None):
+    """Is files/x.pdf (or an image) still linked from any page? after = {page: html not yet re-read}."""
+    after = after or {}
     name = rel.split("/", 1)[1] if "/" in rel else rel
     for page in E.all_html():
-        text = skip_html if page == skip_page else E.read(page)
+        text = after[page] if page in after else E.read(page)
         if name in text:
             return True
     return False
@@ -227,24 +228,37 @@ def api_minutes_remove(d):
 
 
 # ================================================================ resources
-def resource_lists(src):
-    """The editable lists on the Resources page, in page order."""
+LIST_PAGES = (RES, STAY)  # pages whose lists the desk edits
+PAGE_NAMES = {RES: "Resources", STAY: "Stay Informed"}
+
+
+def read_pages():
+    return {pg: E.read(pg) for pg in LIST_PAGES}
+
+
+def resource_lists(srcs):
+    """The editable lists: logo groups on Resources, then file lists by section id on any list page."""
     out = []
+    src = srcs[RES]
     part = src.find('id="partners"')
     end = src.find("</section>", part)
     for m in re.finditer(r'<h2[^>]*>([^<]*)</h2>\s*<ul class="logos">(.*?)</ul>', src[part:end], re.S):
         out.append({"id": "logos-%d" % len(out), "kind": "logos", "title": html.unescape(m.group(1)),
-                    "s": part + m.start(2), "e": part + m.end(2)})
+                    "page": RES, "s": part + m.start(2), "e": part + m.end(2)})
     for sid in ("resource-materials", "meeting-materials"):
-        a = src.find('id="%s"' % sid)
-        if a < 0:
-            continue
-        b = src.find("</section>", a)
-        m = re.search(r'<h2[^>]*>([^<]*)</h2>.*?<ul class="files">(.*?)</ul>', src[a:b], re.S)
-        if m:
-            out.append({"id": sid, "kind": "files", "title": html.unescape(m.group(1)),
-                        "s": a + m.start(2), "e": a + m.end(2)})
+        for pg in LIST_PAGES:
+            src = srcs[pg]
+            a = src.find('id="%s"' % sid)
+            if a < 0:
+                continue
+            b = src.find("</section>", a)
+            m = re.search(r'<h2[^>]*>([^<]*)</h2>.*?<ul class="files">(.*?)</ul>', src[a:b], re.S)
+            if m:
+                out.append({"id": sid, "kind": "files", "title": html.unescape(m.group(1)),
+                            "page": pg, "s": a + m.start(2), "e": a + m.end(2)})
+            break
     for L in out:
+        src = srcs[L["page"]]
         L["items"] = [item_of(L["kind"], t) for t in re.findall(r"<li>.*?</li>", src[L["s"]:L["e"]], re.S)]
     return out
 
@@ -271,16 +285,26 @@ def render_item(kind, it):
                html.escape(it["title"], quote=False), html.escape(it["kindlabel"], quote=False)))
 
 
-def write_lists(src, lists, changed_ids):
-    edits = []
-    for L in lists:
-        if L["id"] in changed_ids:
-            body = "".join("\n          " + render_item(L["kind"], it) for it in L["items"]) + "\n        "
-            edits.append((L["s"], L["e"], body))
-    for s, e, body in sorted(edits, reverse=True):
-        src = src[:s] + body + src[e:]
-    E.write(RES, src)
-    return src
+def write_lists(srcs, lists, changed_ids):
+    """Write the changed lists back; returns every list page's HTML after the change."""
+    srcs = dict(srcs)
+    for pg in LIST_PAGES:
+        edits = []
+        for L in lists:
+            if L["id"] in changed_ids and L["page"] == pg:
+                body = "".join("\n          " + render_item(L["kind"], it) for it in L["items"]) + "\n        "
+                edits.append((L["s"], L["e"], body))
+        if edits:
+            src = srcs[pg]
+            for s, e, body in sorted(edits, reverse=True):
+                src = src[:s] + body + src[e:]
+            E.write(pg, src)
+            srcs[pg] = src
+    return srcs
+
+
+def pages_of(lists, ids):
+    return sorted({L["page"] for L in lists if L["id"] in ids})
 
 
 def find_list(lists, lid):
@@ -304,8 +328,8 @@ def check_item(L, idx, expect):
 
 def resources_state():
     out = []
-    for L in resource_lists(E.read(RES)):
-        out.append({"id": L["id"], "kind": L["kind"], "title": L["title"],
+    for L in resource_lists(read_pages()):
+        out.append({"id": L["id"], "kind": L["kind"], "title": L["title"], "page": PAGE_NAMES[L["page"]],
                     "items": [{k: v for k, v in it.items() if k != "raw"} for it in L["items"]]})
     return out
 
@@ -357,13 +381,15 @@ def save_logo(raw, filename, name):
 
 
 def api_res_save(d):
-    src = E.read(RES)
-    lists = resource_lists(src)
+    srcs = read_pages()
+    lists = resource_lists(srcs)
     L = find_list(lists, d.get("list"))
     idx = int(d.get("index", -1))
     new = idx < 0
     raw = upload(d)
-    touched = [RES]
+    touched = [L["page"]]
+    if d.get("to") and d.get("to") != L["id"]:
+        touched = pages_of(lists, {L["id"], d.get("to")}) or touched
     old_file = None
     if L["kind"] == "logos":
         name = text_in(d.get("name"), "organization's name", 120)
@@ -433,59 +459,59 @@ def api_res_save(d):
         L["items"].remove(it)
         T["items"].append(it)
         ids.add(T["id"])
-    html_after = write_lists(src, lists, ids)
-    if old_file and not referenced(old_file, RES, html_after):
+    html_after = write_lists(srcs, lists, ids)
+    if old_file and not referenced(old_file, html_after):
         remove_file(old_file)
-    E.record("resource", before, {"kind": "resource", "page": "Resources", "old": "" if new else (d.get("expect") or ""),
+    E.record("resource", before, {"kind": "resource", "page": PAGE_NAMES[L["page"]], "old": "" if new else (d.get("expect") or ""),
                                   "new": label, "note": ("added to " if new else "updated in ") + L["title"]})
     return {"ok": True, "message": ("Added " if new else "Saved ") + label + "."}
 
 
 def api_res_remove(d):
-    src = E.read(RES)
-    lists = resource_lists(src)
+    srcs = read_pages()
+    lists = resource_lists(srcs)
     L = find_list(lists, d.get("list"))
     idx = int(d.get("index", -1))
     it = check_item(L, idx, d.get("expect"))
     path = it.get("img") or ("" if it.get("external") else it.get("href"))
     rel = os.path.normpath(os.path.join("resources", path)).replace(os.sep, "/") if path else None
-    before = E.snapshot([RES] + ([rel] if rel else []))
+    before = E.snapshot([L["page"]] + ([rel] if rel else []))
     del L["items"][idx]
-    html_after = write_lists(src, lists, {L["id"]})
+    html_after = write_lists(srcs, lists, {L["id"]})
     kept = ""
     if rel:
-        if referenced(rel, RES, html_after):
+        if referenced(rel, html_after):
             kept = " (its file stays: another list still links to it)"
         else:
             remove_file(rel)
     label = it.get("name") or it.get("title")
-    E.record("resource", before, {"kind": "resource", "page": "Resources", "old": label, "new": "(removed)",
+    E.record("resource", before, {"kind": "resource", "page": PAGE_NAMES[L["page"]], "old": label, "new": "(removed)",
                                   "note": "from " + L["title"]})
     return {"ok": True, "message": "Removed %s%s." % (label, kept)}
 
 
 def api_res_move(d):
-    src = E.read(RES)
-    lists = resource_lists(src)
+    srcs = read_pages()
+    lists = resource_lists(srcs)
     L = find_list(lists, d.get("list"))
     idx = int(d.get("index", -1))
     it = check_item(L, idx, d.get("expect"))
     j = idx + (-1 if d.get("dir") == "up" else 1)
     if not (0 <= j < len(L["items"])):
         return {"ok": True, "message": "Already at the %s." % ("top" if j < 0 else "bottom")}
-    before = E.snapshot([RES])
+    before = E.snapshot([L["page"]])
     L["items"][idx], L["items"][j] = L["items"][j], L["items"][idx]
-    write_lists(src, lists, {L["id"]})
+    write_lists(srcs, lists, {L["id"]})
     label = it.get("name") or it.get("title")
-    E.record("resource", before, {"kind": "resource", "page": "Resources", "old": label,
+    E.record("resource", before, {"kind": "resource", "page": PAGE_NAMES[L["page"]], "old": label,
                                   "new": "moved " + ("up" if j < idx else "down"), "note": L["title"]})
     return {"ok": True, "message": "Moved %s %s." % (label, "up" if j < idx else "down")}
 
 
 def api_res_reorder(d):
     """Put a whole list in a new order (drag and drop in the desk)."""
-    src = E.read(RES)
-    lists = resource_lists(src)
+    srcs = read_pages()
+    lists = resource_lists(srcs)
     L = find_list(lists, d.get("list"))
     names = [it.get("name") or it.get("title") or it.get("raw") for it in L["items"]]
     order = d.get("order") or []
@@ -493,11 +519,11 @@ def api_res_reorder(d):
         bad("The page changed since this list was loaded. Reload this page and try again.")
     if order == names:
         return {"ok": True, "message": "Nothing moved."}
-    before = E.snapshot([RES])
+    before = E.snapshot([L["page"]])
     L["items"] = [L["items"][names.index(n)] for n in order]
-    write_lists(src, lists, {L["id"]})
+    write_lists(srcs, lists, {L["id"]})
     moved = d.get("moved") or ""
-    E.record("resource", before, {"kind": "resource", "page": "Resources", "old": moved or L["title"],
+    E.record("resource", before, {"kind": "resource", "page": PAGE_NAMES[L["page"]], "old": moved or L["title"],
                                   "new": "new position", "note": L["title"]})
     return {"ok": True, "message": ("Moved %s." % moved) if moved else "New order saved."}
 

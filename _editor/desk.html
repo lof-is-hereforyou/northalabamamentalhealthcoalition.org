@@ -257,7 +257,7 @@
     S.resources.forEach(function (L) {
       var isLogo = L.kind === 'logos';
       var card = el('div', { 'class': 'card' }, [el('h2', { text: L.title + ' (' + L.items.length + ')' }),
-        el('p', { 'class': 'note', text: (isLogo ? 'Logo cards on the Resources page, in this order.' : 'Newest first. New entries go to the top.') + ' Drag a row by its ⋮⋮ handle, or use the arrows, to reorder.' })]);
+        el('p', { 'class': 'note', text: (isLogo ? 'Logo cards on the Resources page, in this order.' : 'On the ' + (L.page || 'Resources') + ' page. Newest first. New entries go to the top.') + ' Drag a row by its ⋮⋮ handle, or use the arrows, to reorder.' })]);
       var addKey = L.id + ':new';
       card.appendChild(openForm === addKey ? resForm(L, null, -1)
         : el('p', null, [btn(isLogo ? 'Add an organization' : 'Add material', function () { openForm = addKey; render(); }, 'primary')]));

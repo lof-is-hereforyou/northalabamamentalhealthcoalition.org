@@ -30,9 +30,9 @@ Branches: `staging` = work in progress, `main` = live. Pages source is
 |---|---|
 | `index.html` | Home |
 | `about/` | About, history, impact |
-| `stay-informed/` | Meeting details and the minutes list (one `<li>` per meeting) |
+| `stay-informed/` | Meeting details, the minutes list (one `<li>` per meeting) and meeting materials |
 | `stay-informed/search/` | Minutes search (`explorer.js` + `minutes.json`) |
-| `resources/` | Crisis lines, partner logos, resource and meeting materials |
+| `resources/` | Crisis lines, partner logos, resource materials |
 | `calendar/` | Google Calendar embed (calendars live in the coalition's Google account) |
 | `get-involved/` | Meeting details, video, survey link, contact |
 | `gap-survey/` | Gap Identification Survey (Google Form embed) |
