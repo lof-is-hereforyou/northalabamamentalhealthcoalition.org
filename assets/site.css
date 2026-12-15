@@ -360,3 +360,16 @@ html.form-modal-open { overflow: hidden; }
 .res-list .kind { display: inline-block; margin-left: 0.4rem; padding: 0.05rem 0.35rem; border: 1px solid var(--rule); border-radius: 4px; background: #fff; color: var(--gray); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em; vertical-align: 0.1em; }
 .res-list .res-meta { display: block; margin-top: 0.15rem; color: var(--gray); font-size: 0.85rem; }
 .res-list .res-desc { display: block; margin-top: 0.25rem; font-size: 0.9375rem; }
+
+/* Next meeting card (2026-12-15): set apart from the mission blocks, a cream card with a thin amber top edge. */
+.meeting-box { border: 1px solid var(--rule); border-top: 3px solid var(--amber); border-left-width: 1px; background: var(--cream); border-radius: 10px; }
+.meeting-box .next-date { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; font-family: var(--display); font-size: 1.15rem; font-weight: 700; color: var(--ink-strong); }
+.meeting-box .next-date[hidden] { display: none; }
+.meeting-box .cal-icon { flex: none; color: var(--blue-deep); }
+.meeting-box .meeting-links { margin: 0.25rem 0 0; padding-top: 0.75rem; border-top: 1px solid var(--rule); font-size: 0.9375rem; color: var(--gray); }
+.meeting-box .meeting-links a { white-space: nowrap; }
+.meeting-box .next-date { align-items: flex-start; }
+.meeting-box .cal-icon { margin-top: 0.2em; }
+.meeting-box .next-date-text { display: flex; flex-wrap: wrap; column-gap: 0.6rem; }
+.meeting-box .nd-date, .meeting-box .nd-time { white-space: nowrap; }
+.meeting-box .nd-time { color: var(--ink); font-weight: 600; }
