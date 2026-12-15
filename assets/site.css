@@ -421,6 +421,10 @@ html { scroll-padding-top: 6rem; }
   #minutes > .wrap:has(> .latest-slide) > p,
   #minutes > .wrap:has(> .latest-slide) > .latest-minutes { grid-column: 1; }
   #minutes > .wrap:has(> .latest-slide) > .latest-minutes { margin-top: 0.5rem; } /* grid margins do not collapse */
-  /* Top level with the intro text under the heading; the slide keeps its shape. */
-  #minutes > .wrap:has(> .latest-slide) > .latest-slide { grid-column: 2; grid-row: 2 / span 2; align-self: start; max-width: none; margin: 0.3rem 0 1.75rem; }
+  /* A twin of the latest-meeting card: same row, same top and bottom edges, same corners.
+     The card sets the height (contain: size); the slide fills it, cropped a little at the
+     right if needed so the title side stays in view. */
+  #minutes > .wrap:has(> .latest-slide) { column-gap: 3.5rem; }
+  #minutes > .wrap:has(> .latest-slide) > .latest-slide { grid-column: 2; grid-row: 3; align-self: stretch; max-width: none; margin: 0.5rem 0 1.75rem; contain: size; border-radius: 10px; }
+  #minutes > .wrap:has(> .latest-slide) > .latest-slide img { width: 100%; height: 100%; object-fit: cover; object-position: left center; border: 1px solid var(--rule); border-radius: 10px; }
 }
