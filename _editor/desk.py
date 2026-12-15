@@ -482,6 +482,26 @@ def api_res_move(d):
     return {"ok": True, "message": "Moved %s %s." % (label, "up" if j < idx else "down")}
 
 
+def api_res_reorder(d):
+    """Put a whole list in a new order (drag and drop in the desk)."""
+    src = E.read(RES)
+    lists = resource_lists(src)
+    L = find_list(lists, d.get("list"))
+    names = [it.get("name") or it.get("title") or it.get("raw") for it in L["items"]]
+    order = d.get("order") or []
+    if sorted(order) != sorted(names) or len(set(names)) != len(names):
+        bad("The page changed since this list was loaded. Reload this page and try again.")
+    if order == names:
+        return {"ok": True, "message": "Nothing moved."}
+    before = E.snapshot([RES])
+    L["items"] = [L["items"][names.index(n)] for n in order]
+    write_lists(src, lists, {L["id"]})
+    moved = d.get("moved") or ""
+    E.record("resource", before, {"kind": "resource", "page": "Resources", "old": moved or L["title"],
+                                  "new": "new position", "note": L["title"]})
+    return {"ok": True, "message": ("Moved %s." % moved) if moved else "New order saved."}
+
+
 def state():
     st = E.git_status()
     return {"minutes": minutes_state(), "resources": resources_state(),
@@ -489,4 +509,5 @@ def state():
 
 
 ACTIONS = {"minutes_add": api_minutes_add, "minutes_remove": api_minutes_remove,
-           "res_save": api_res_save, "res_remove": api_res_remove, "res_move": api_res_move}
+           "res_save": api_res_save, "res_remove": api_res_remove, "res_move": api_res_move,
+           "res_reorder": api_res_reorder}

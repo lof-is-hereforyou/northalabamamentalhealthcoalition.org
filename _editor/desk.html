@@ -43,6 +43,11 @@
   #toast { position: fixed; left: 50%; bottom: 1.25rem; transform: translateX(-50%); max-width: 40rem; padding: .7rem 1rem; border-radius: 8px; background: var(--ink); color: #fff; box-shadow: 0 6px 20px rgba(0,0,0,.2); }
   #toast.bad { background: var(--bad); }
   #busy { color: var(--deep); font-weight: 600; }
+  .grip { cursor: grab; border: 0; background: none; color: var(--muted); font-size: 1.15rem; line-height: 1; padding: .3rem .25rem; letter-spacing: -2px; }
+  .grip:hover { color: var(--deep); }
+  li.dragging { opacity: .45; }
+  li.drop-before { box-shadow: inset 0 3px 0 var(--blue); }
+  li.drop-after { box-shadow: inset 0 -3px 0 var(--blue); }
 </style>
 </head>
 <body>
@@ -214,13 +219,45 @@
     return f;
   }
 
+  // Drag a row by its grip to reorder a list. The arrow buttons do the same from the keyboard.
+  var drag = null;
+  function dragRow(li, ul, L, label) {
+    var grip = li.querySelector('.grip');
+    grip.addEventListener('mousedown', function () { li.draggable = true; });
+    li.addEventListener('mouseup', function () { li.draggable = false; });
+    li.addEventListener('dragstart', function (e) {
+      drag = { li: li, ul: ul, list: L.id, label: label };
+      e.dataTransfer.effectAllowed = 'move';
+      try { e.dataTransfer.setData('text/plain', label); } catch (x) {}
+      setTimeout(function () { li.classList.add('dragging'); }, 0);
+    });
+    li.addEventListener('dragover', function (e) {
+      if (!drag || drag.ul !== ul || drag.li === li) return;
+      e.preventDefault();
+      var r = li.getBoundingClientRect(), after = e.clientY > r.top + r.height / 2;
+      clearMarks(ul);
+      li.classList.add(after ? 'drop-after' : 'drop-before');
+    });
+    li.addEventListener('drop', function (e) {
+      if (!drag || drag.ul !== ul || drag.li === li) return;
+      e.preventDefault();
+      var after = li.classList.contains('drop-after');
+      clearMarks(ul);
+      ul.insertBefore(drag.li, after ? li.nextSibling : li);
+      var order = [].map.call(ul.children, function (x) { return x.getAttribute('data-name'); });
+      post('res_reorder', { list: drag.list, order: order, moved: drag.label });
+    });
+    li.addEventListener('dragend', function () { li.classList.remove('dragging'); li.draggable = false; clearMarks(ul); drag = null; });
+  }
+  function clearMarks(ul) { [].forEach.call(ul.children, function (x) { x.classList.remove('drop-before', 'drop-after'); }); }
+
   function renderResources() {
     var box = document.getElementById('resources');
     box.textContent = '';
     S.resources.forEach(function (L) {
       var isLogo = L.kind === 'logos';
       var card = el('div', { 'class': 'card' }, [el('h2', { text: L.title + ' (' + L.items.length + ')' }),
-        el('p', { 'class': 'note', text: isLogo ? 'Logo cards on the Resources page, in this order.' : 'Newest first. New entries go to the top.' })]);
+        el('p', { 'class': 'note', text: (isLogo ? 'Logo cards on the Resources page, in this order.' : 'Newest first. New entries go to the top.') + ' Drag a row by its ⋮⋮ handle, or use the arrows, to reorder.' })]);
       var addKey = L.id + ':new';
       card.appendChild(openForm === addKey ? resForm(L, null, -1)
         : el('p', null, [btn(isLogo ? 'Add an organization' : 'Add material', function () { openForm = addKey; render(); }, 'primary')]));
@@ -229,7 +266,8 @@
         var label = isLogo ? it.name : it.title;
         if (it.fixed) { ul.appendChild(el('li', null, [el('span', { 'class': 'grow note', text: '(an entry the desk does not edit)' })])); return; }
         var key = L.id + ':' + i;
-        var li = el('li', null, [
+        var li = el('li', { 'data-name': label }, [
+          el('span', { 'class': 'grip', title: 'Drag to reorder', 'aria-hidden': 'true', text: '⋮⋮' }),
           isLogo ? el('img', { 'class': 'logo', src: '/resources/' + it.img, alt: '' }) : null,
           el('span', { 'class': 'grow' }, [label, el('span', { 'class': 'sub', text: isLogo ? it.url : (it.external ? it.href : it.href.replace('../', '') + ' · ' + it.kindlabel) })]),
           btn('↑', function () { post('res_move', { list: L.id, index: i, dir: 'up', expect: label }); }, null, 'Move ' + label + ' up'),
@@ -240,6 +278,7 @@
           }, 'danger', 'Remove ' + label)
         ]);
         if (openForm === key) li.appendChild(resForm(L, it, i));
+        else dragRow(li, ul, L, label);
         ul.appendChild(li);
       });
       card.appendChild(ul);
