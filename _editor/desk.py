@@ -44,7 +44,7 @@ FILE_KINDS = {".pdf": "PDF", ".docx": "Word", ".pptx": "PowerPoint", ".xlsx": "E
 LOGO_KINDS = {".png", ".jpg", ".svg"}
 # A slide from the featured presentation sits beside the latest-meeting card (2026-12-15).
 SLIDES = "assets/img/meetings"
-SLIDE_W = 720
+SLIDE_W = 1080
 
 
 def setup(editor):
@@ -136,7 +136,7 @@ def minutes_region(src):
     """From the latest-meeting card (or the first year, on an older page) to the last year."""
     sec = src.find('<section class="alt" id="minutes">')
     a = src.find('<details class="year"', sec)
-    card = src.find('<div class="latest-minutes', sec)  # also "latest-minutes has-slide"
+    card = src.find('<div class="latest-minutes', sec)
     if 0 <= card < a:
         a = card
     b = src.rfind("</details>", sec, src.find("</section>", sec)) + len("</details>")
@@ -188,10 +188,8 @@ def render_minutes(entries, mats=None):
         y, m, day = (int(x) for x in d.split("-"))
         topic = featured_topic(d)
         pic = slide_size(d)
-        ind = "  " if pic else ""
-        out.append('        <div class="latest-minutes%s">' % (" has-slide" if pic else ""))
-        if pic:
-            out.append('          <div class="latest-text">')
+        ind = ""
+        out.append('        <div class="latest-minutes">')
         out.append(ind + '          <p class="eyebrow">Latest meeting</p>')
         out.append(ind + "          <h3>%s %d, %d</h3>" % (MONTHS[m - 1], day, y))
         if topic:
@@ -203,14 +201,15 @@ def render_minutes(entries, mats=None):
         elif mats.get(d):
             extra = ' <a class="btn btn-quiet" href="#materials-%s">Presentation materials</a>' % d
         out.append(ind + '          <p class="latest-action"><a class="btn" href="../files/minutes/%s-namhc-minutes.pdf" target="_blank" rel="noopener">Read the minutes <span class="kind">PDF</span></a>%s</p>' % (d, extra))
+        out.append("        </div>")
         if pic:
+            # Beside the heading, intro and card (a grid in site.css); under the card on phones.
             deck = deck_for(d, mats)
             href, tab = (html.escape(deck["href"]), NEW_TAB) if deck else ("#materials-%s" % d, "")
             what = ("the " + html.escape(topic.split(" \u2013 ")[0].split(" - ")[0], quote=True) + " presentation") if topic else "the presentation"
-            out.append("          </div>")
-            out.append('          <a class="latest-slide" href="%s"%s><img src="../%s" width="%d" height="%d" alt="Slide from %s. Opens the presentation." loading="lazy"></a>'
-                       % (href, tab, slide_rel(d), pic[0], pic[1], what))
-        out.append("        </div>")
+            label = ("Open " + what + (" (new tab)" if deck else "")) if deck else "See the presentation materials"
+            out.append('        <a class="latest-slide" href="%s"%s aria-label="%s"><img src="../%s" width="%d" height="%d" alt="Slide from %s"></a>'
+                       % (href, tab, label, slide_rel(d), pic[0], pic[1], what))
     for i, (year, items) in enumerate(sorted(years.items(), reverse=True)):
         out.append('        <details class="year"%s>' % (" open" if i < 1 else ""))
         out.append("          <summary>%s meeting minutes</summary>" % year)
