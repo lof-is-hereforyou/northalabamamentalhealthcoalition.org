@@ -38,11 +38,19 @@
   // ---------- toast
   var toastTimer;
   var toastBox = el('div', { 'class': 'lofed lofed-toast', role: 'status', 'aria-live': 'polite' });
+  toastBox.addEventListener('click', function () { toastBox.className = 'lofed lofed-toast'; });
   function toast(msg, bad) {
     toastBox.textContent = msg;
     toastBox.className = 'lofed lofed-toast lofed-show' + (bad ? ' lofed-bad' : '');
+    // Problems: dark red text on a pale card, above any open dialog, kept until
+    // clicked so long messages (git output) can be read in full.
+    var css = bad ? { background: '#FEF2F2', color: '#7F1D1D', border: '2px solid #B91C1C', zIndex: '2147483003',
+      pointerEvents: 'auto', cursor: 'pointer', whiteSpace: 'pre-wrap', maxHeight: '45vh', overflow: 'auto', fontSize: '15px' }
+      : { background: '', color: '', border: '', zIndex: '', pointerEvents: '', cursor: '', whiteSpace: '', maxHeight: '', overflow: '', fontSize: '' };
+    for (var k in css) toastBox.style[k] = css[k];
+    toastBox.title = bad ? 'Click to close' : '';
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { toastBox.className = 'lofed lofed-toast'; }, bad ? 9000 : 3500);
+    toastTimer = setTimeout(function () { toastBox.className = 'lofed lofed-toast'; }, bad ? 60000 : 3500);
   }
 
   // ---------- modal

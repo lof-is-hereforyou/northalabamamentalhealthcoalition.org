@@ -381,3 +381,10 @@ html.form-modal-open { overflow: hidden; }
   .crisis strong { flex-basis: 100%; }
   .calendar-embed { height: 32rem; }
 }
+
+/* Links to a spot on a page (for example /stay-informed/#latest-meeting) stop below the
+   sticky header. assets/anchors.js sets the exact height; these are the fallbacks. */
+html { scroll-padding-top: 6rem; }
+@media (max-width: 64rem) { html { scroll-padding-top: 9rem; } }
+@media (max-width: 40rem) { html { scroll-padding-top: 11rem; } }
+@media (max-width: 22rem) { html { scroll-padding-top: 14rem; } }

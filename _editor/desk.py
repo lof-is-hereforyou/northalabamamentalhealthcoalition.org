@@ -133,7 +133,7 @@ def minutes_region(src):
     """From the latest-meeting card (or the first year, on an older page) to the last year."""
     sec = src.find('<section class="alt" id="minutes">')
     a = src.find('<details class="year"', sec)
-    card = src.find('<div class="latest-minutes">', sec)
+    card = src.find('<div class="latest-minutes"', sec)
     if 0 <= card < a:
         a = card
     b = src.rfind("</details>", sec, src.find("</section>", sec)) + len("</details>")
@@ -184,7 +184,7 @@ def render_minutes(entries, mats=None):
         d = entries[0]["date"]
         y, m, day = (int(x) for x in d.split("-"))
         topic = featured_topic(d)
-        out.append('        <div class="latest-minutes">')
+        out.append('        <div class="latest-minutes" id="latest-meeting">')  # linked from emails and /minutes/
         out.append('          <p class="eyebrow">Latest meeting</p>')
         out.append("          <h3>%s %d, %d</h3>" % (MONTHS[m - 1], day, y))
         if topic:

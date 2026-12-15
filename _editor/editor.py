@@ -801,6 +801,23 @@ def api_discard(d):
     return {"ok": True, "message": "All unpublished changes were discarded. Reloading."}
 
 
+def sync_with_github(branch):
+    """Bring in commits that are on GitHub but not on this Mac (for example the
+    CNAME file GitHub adds when a custom domain is saved), so a push is never
+    rejected. Uses a normal merge; on a conflict nothing is changed."""
+    code, out = git("fetch", "origin")
+    if code != 0:
+        raise Problem("Could not reach GitHub to check for newer work. Check the internet connection and try again.\n\n" + out)
+    code, n = git("rev-list", "--count", "HEAD..origin/%s" % branch)
+    if code != 0 or not n.isdigit() or int(n) == 0:
+        return ""
+    code, out = git("merge", "--no-edit", "-m", "Bring in changes made on GitHub (%s)" % branch, "origin/%s" % branch)
+    if code != 0:
+        git("merge", "--abort")
+        raise Problem("GitHub has %s change(s) on %s that clash with the edits on this Mac. Nothing was published. Ask Claude to sort this out.\n\n%s" % (n, branch, out))
+    return "Brought in %s change(s) made on GitHub (%s)." % (n, branch)
+
+
 def api_publish(d):
     st = git_status()
     if st["branch"] != WORK_BRANCH:
@@ -818,6 +835,7 @@ def api_publish(d):
             raise Problem("Could not save a version (git commit failed):\n" + out)
     elif not st["unpushed"]:
         raise Problem("There is nothing new to publish.")
+    steps.append(sync_with_github(WORK_BRANCH))
     code, out = git("push", "origin", WORK_BRANCH)
     steps.append(out)
     if code != 0:
@@ -836,12 +854,20 @@ def api_golive(d):
     errors = [c for c in run_checks() if c["level"] == "error"]
     if errors:
         raise Problem("Checks failed; nothing went live.")
+    # The live branch can gain commits on GitHub itself (Pages adds CNAME when the
+    # custom domain is saved). Merge those into staging first and push staging,
+    # so the push to live is a plain fast-forward.
+    note = sync_with_github(LIVE_BRANCH)
+    if note:
+        code, out = git("push", "origin", WORK_BRANCH)
+        if code != 0:
+            raise Problem("Go live stopped: staging could not be updated on GitHub. Nothing went live.\n\n" + out)
     code, out = git("push", "origin", "%s:%s" % (WORK_BRANCH, LIVE_BRANCH))
     if code != 0:
-        raise Problem("Go live failed:\n" + out)
+        raise Problem("Go live failed; the public site did not change. Ask Claude to look at it.\n\n" + out)
     git("branch", "-f", LIVE_BRANCH, WORK_BRANCH)
     git("fetch", "origin")
-    return {"ok": True, "message": "The live branch now matches staging.", "detail": out}
+    return {"ok": True, "message": "The live branch now matches staging." + (" " + note if note else ""), "detail": out}
 
 
 def new_tab(dest):
