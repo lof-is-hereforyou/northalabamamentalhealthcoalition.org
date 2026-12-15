@@ -291,3 +291,23 @@ html.form-modal-open { overflow: hidden; }
 .cta-card .actions { flex: 0 0 auto; margin: 0; }
 .cta-card .actions { max-width: 100%; }
 .cta-card .btn { white-space: normal; text-align: center; }
+
+/* ---------- Motion (2026-12-15) ----------
+   Gentle only: sections fade up as they scroll in (assets/motion.js), cards lift a little on
+   hover, and the faint page-title photos drift slowly. All of it is off for visitors whose device
+   asks for reduced motion, and in the Sitebuilder when Scroll effects is switched off. */
+@media (prefers-reduced-motion: no-preference) {
+  html.motion main > section:not(.page-title):not(.hero) > .wrap { opacity: 0; transform: translateY(18px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  html.motion main > section:not(.page-title):not(.hero) > .wrap.in,
+  html.lofed-fxoff.motion main > section:not(.page-title):not(.hero) > .wrap,
+  html.lofed-edit.motion main > section:not(.page-title):not(.hero) > .wrap { opacity: 1; transform: none; }
+
+  .hero::before, .photo-bg::before { animation: photo-drift 40s ease-in-out infinite alternate; }
+  @keyframes photo-drift { from { transform: scale(1.04); } to { transform: scale(1.1) translate(-1.5%, -1%); } }
+  html.lofed-fxoff .hero::before, html.lofed-fxoff .photo-bg::before { animation: none; }
+
+  .impact li, .logos a { transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease; }
+  .impact li:hover, .logos a:hover { transform: translateY(-3px); box-shadow: 0 12px 24px -16px rgba(20, 23, 28, 0.4); }
+  .btn { transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease; }
+  .btn:hover { transform: translateY(-1px); }
+}

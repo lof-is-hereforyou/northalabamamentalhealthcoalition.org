@@ -1,0 +1,20 @@
+/* Gentle motion for the NAMHC site (2026-12-15).
+   Sections fade up as they scroll into view. Nothing moves for visitors who ask their
+   device for reduced motion, and without JavaScript everything simply shows. */
+(function () {
+  var root = document.documentElement;
+  if (!('IntersectionObserver' in window)) return;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var els = [].slice.call(document.querySelectorAll('main > section:not(.page-title):not(.hero) > .wrap'));
+  if (!els.length) return;
+  root.classList.add('motion');
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+  els.forEach(function (el) {
+    if (el.getBoundingClientRect().top < window.innerHeight * 0.92) el.classList.add('in');
+    else io.observe(el);
+  });
+})();
