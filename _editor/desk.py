@@ -14,7 +14,7 @@ Publish to staging and Go live work the same as for text edits.
 Uses only the Python standard library (the minutes search text also needs
 pdftotext and pdfplumber; without them a month waits in minutes-pending.json).
 """
-import base64, datetime, html, os, re, struct, sys
+import base64, datetime, html, os, re, shutil, struct, subprocess, sys, tempfile
 
 E = None  # the editor module (editor.py), set by setup()
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -42,6 +42,9 @@ CAT_END = '</div><!-- /res-groups -->'
 NEW_TAB = ' target="_blank" rel="noopener"'  # every file link opens in a new tab
 FILE_KINDS = {".pdf": "PDF", ".docx": "Word", ".pptx": "PowerPoint", ".xlsx": "Excel"}
 LOGO_KINDS = {".png", ".jpg", ".svg"}
+# A slide from the featured presentation sits beside the latest-meeting card (2026-12-15).
+SLIDES = "assets/img/meetings"
+SLIDE_W = 720
 
 
 def setup(editor):
@@ -133,7 +136,7 @@ def minutes_region(src):
     """From the latest-meeting card (or the first year, on an older page) to the last year."""
     sec = src.find('<section class="alt" id="minutes">')
     a = src.find('<details class="year"', sec)
-    card = src.find('<div class="latest-minutes"', sec)
+    card = src.find('<div class="latest-minutes', sec)  # also "latest-minutes has-slide"
     if 0 <= card < a:
         a = card
     b = src.rfind("</details>", sec, src.find("</section>", sec)) + len("</details>")
@@ -184,18 +187,29 @@ def render_minutes(entries, mats=None):
         d = entries[0]["date"]
         y, m, day = (int(x) for x in d.split("-"))
         topic = featured_topic(d)
-        out.append('        <div class="latest-minutes">')
-        out.append('          <p class="eyebrow">Latest meeting</p>')
-        out.append("          <h3>%s %d, %d</h3>" % (MONTHS[m - 1], day, y))
+        pic = slide_size(d)
+        ind = "  " if pic else ""
+        out.append('        <div class="latest-minutes%s">' % (" has-slide" if pic else ""))
+        if pic:
+            out.append('          <div class="latest-text">')
+        out.append(ind + '          <p class="eyebrow">Latest meeting</p>')
+        out.append(ind + "          <h3>%s %d, %d</h3>" % (MONTHS[m - 1], day, y))
         if topic:
-            out.append('          <p class="latest-topic"><strong>Featured presentation:</strong> %s</p>' % html.escape(topic, quote=False))
+            out.append(ind + '          <p class="latest-topic"><strong>Featured presentation:</strong> %s</p>' % html.escape(topic, quote=False))
         extra = ""
         if len(mats.get(d, [])) == 1 and not mats[d][0].get("fixed"):
             it = mats[d][0]
             extra = ' <a class="btn btn-quiet" href="%s"%s>View the presentation</a>' % (html.escape(it["href"]), NEW_TAB)
         elif mats.get(d):
             extra = ' <a class="btn btn-quiet" href="#materials-%s">Presentation materials</a>' % d
-        out.append('          <p class="latest-action"><a class="btn" href="../files/minutes/%s-namhc-minutes.pdf" target="_blank" rel="noopener">Read the minutes <span class="kind">PDF</span></a>%s</p>' % (d, extra))
+        out.append(ind + '          <p class="latest-action"><a class="btn" href="../files/minutes/%s-namhc-minutes.pdf" target="_blank" rel="noopener">Read the minutes <span class="kind">PDF</span></a>%s</p>' % (d, extra))
+        if pic:
+            deck = deck_for(d, mats)
+            href, tab = (html.escape(deck["href"]), NEW_TAB) if deck else ("#materials-%s" % d, "")
+            what = ("the " + html.escape(topic.split(" \u2013 ")[0].split(" - ")[0], quote=True) + " presentation") if topic else "the presentation"
+            out.append("          </div>")
+            out.append('          <a class="latest-slide" href="%s"%s><img src="../%s" width="%d" height="%d" alt="Slide from %s. Opens the presentation." loading="lazy"></a>'
+                       % (href, tab, slide_rel(d), pic[0], pic[1], what))
         out.append("        </div>")
     for i, (year, items) in enumerate(sorted(years.items(), reverse=True)):
         out.append('        <details class="year"%s>' % (" open" if i < 1 else ""))
@@ -210,6 +224,148 @@ def render_minutes(entries, mats=None):
         out.append("          </ul>")
         out.append("        </details>")
     return "\n".join(out).lstrip()
+
+
+def slide_rel(date):
+    return "%s/%s.jpg" % (SLIDES, date)
+
+
+def slide_size(date):
+    p = os.path.join(E.ROOT, slide_rel(date))
+    if not os.path.exists(p):
+        return None
+    with open(p, "rb") as f:
+        return image_size(f.read(), ".jpg")
+
+
+def deck_for(date, mats=None):
+    """The meeting's presentation on this Mac: its first PDF, else its first PowerPoint."""
+    files = [it for it in (mats if mats is not None else materials_by_date(E.read(STAY))).get(date, []) if not it.get("external")]
+    for ext in (".pdf", ".pptx"):
+        for it in files:
+            if it["href"].lower().endswith(ext):
+                return it
+    return None
+
+
+def tool(name):
+    for p in (shutil.which(name), "/opt/homebrew/bin/" + name, "/usr/local/bin/" + name, "/usr/bin/" + name):
+        if p and os.path.exists(p):
+            return p
+    return None
+
+
+def deck_pages(path):
+    """How many slides a PDF has (None if this Mac cannot tell)."""
+    info = tool("pdfinfo")
+    if path.lower().endswith(".pdf") and info:
+        try:
+            out = subprocess.run([info, path], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=30).stdout.decode("utf-8", "replace")
+            m = re.search(r"^Pages:\s+(\d+)", out, re.M)
+            return int(m.group(1)) if m else None
+        except Exception:
+            return None
+    return None
+
+
+def make_slide(date, deck_rel, page=1):
+    """Draw one slide of the meeting's presentation as a small JPEG beside the latest-meeting card.
+    Uses pdftoppm (any slide of a PDF); without it, macOS can still draw slide 1 (sips for a PDF,
+    Quick Look for a PowerPoint). Raises Problem when it cannot."""
+    src = os.path.join(E.ROOT, deck_rel)
+    out = os.path.join(E.ROOT, slide_rel(date))
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    pdf = src.lower().endswith(".pdf")
+    tmp = tempfile.mkdtemp(prefix="namhc-slide-")
+    try:
+        def run(args):
+            return subprocess.run(args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=120).returncode == 0
+        ok = False
+        if pdf and tool("pdftoppm"):
+            base = os.path.join(tmp, "s")
+            ok = run([tool("pdftoppm"), "-f", str(page), "-l", str(page), "-singlefile", "-jpeg",
+                      "-jpegopt", "quality=72,progressive=y", "-scale-to-x", str(SLIDE_W), "-scale-to-y", "-1", src, base])
+            ok = ok and os.path.exists(base + ".jpg") and shutil.move(base + ".jpg", out)
+        elif page != 1:
+            bad("This Mac can only draw slide 1. Ask Claude to use slide %d." % page)
+        elif pdf and tool("sips"):
+            ok = run([tool("sips"), "-s", "format", "jpeg", "-s", "formatOptions", "72", "--resampleWidth", str(SLIDE_W), src, "--out", out])
+        elif tool("qlmanage") and tool("sips"):
+            run([tool("qlmanage"), "-t", "-s", str(SLIDE_W), "-o", tmp, src])
+            png = [f for f in os.listdir(tmp) if f.endswith(".png")]
+            ok = bool(png) and run([tool("sips"), "-s", "format", "jpeg", "-s", "formatOptions", "72",
+                                    "--resampleWidth", str(SLIDE_W), os.path.join(tmp, png[0]), "--out", out])
+        if not ok or not slide_size(date):
+            if os.path.exists(out):
+                os.remove(out)
+            bad("This Mac could not draw a picture of that presentation.")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def auto_slide(date, before):
+    """After a presentation is added: draw its slide 1 if the meeting has no picture yet. Returns a note."""
+    if slide_size(date):
+        return ""
+    deck = deck_for(date)
+    if not deck:
+        return ""
+    rel = slide_rel(date)
+    before.setdefault(rel, None)
+    try:
+        make_slide(date, os.path.normpath(os.path.join("stay-informed", deck["href"])).replace(os.sep, "/"))
+        return " Slide 1 of the presentation now sits beside the latest-meeting card; pick another slide on the Minutes tab."
+    except E.Problem:
+        return ""
+
+
+def slide_state():
+    """The picture beside the latest-meeting card, for the Minutes tab."""
+    src = E.read(STAY)
+    entries = minutes_entries(src)
+    if not entries:
+        return None
+    d = max(e["date"] for e in entries)
+    deck = deck_for(d, materials_by_date(src))
+    path = os.path.join(E.ROOT, os.path.normpath(os.path.join("stay-informed", deck["href"]))) if deck else None
+    return {"date": d, "label": minute_label(d), "has": bool(slide_size(d)), "img": "/" + slide_rel(d),
+            "deck": html.unescape(deck["title"]) if deck else None, "pages": deck_pages(path) if path else None,
+            "can_pick": bool(deck and deck["href"].lower().endswith(".pdf") and tool("pdftoppm"))}
+
+
+def api_slide_set(d):
+    st = slide_state()
+    if not st or st["date"] != (d.get("date") or ""):
+        bad("The latest meeting changed. Reload this page.")
+    deck = deck_for(st["date"])
+    if not deck:
+        bad("Add the presentation under Meeting materials first (Resources tab).")
+    try:
+        page = int(d.get("page") or 1)
+    except ValueError:
+        page = 1
+    if page < 1 or (st["pages"] and page > st["pages"]):
+        bad("The presentation has %s slides." % (st["pages"] or "fewer"))
+    rel = slide_rel(st["date"])
+    before = E.snapshot([STAY, rel])
+    make_slide(st["date"], os.path.normpath(os.path.join("stay-informed", deck["href"])).replace(os.sep, "/"), page)
+    E.write(STAY, refresh_minutes(E.read(STAY)))
+    E.record("slide", before, {"kind": "slide", "page": "Stay informed", "old": "", "new": "Slide %d" % page,
+                               "note": "picture beside the latest meeting (%s)" % st["label"]})
+    return {"ok": True, "message": "Slide %d now sits beside the latest meeting." % page}
+
+
+def api_slide_remove(d):
+    st = slide_state()
+    if not st or not st["has"]:
+        bad("There is no picture to take away.")
+    rel = slide_rel(st["date"])
+    before = E.snapshot([STAY, rel])
+    remove_file(rel)
+    E.write(STAY, refresh_minutes(E.read(STAY)))
+    E.record("slide", before, {"kind": "slide", "page": "Stay informed", "old": "picture", "new": "(none)",
+                               "note": "no picture beside the latest meeting (%s)" % st["label"]})
+    return {"ok": True, "message": "The latest meeting now shows without a picture."}
 
 
 def write_minutes(src, entries):
@@ -364,7 +520,7 @@ def api_minutes_add(d):
     bm = tools()
     rel = "files/minutes/%s-namhc-minutes.pdf" % date
     replacing = os.path.exists(os.path.join(E.ROOT, rel))
-    before = E.snapshot([STAY, MJSON, MJSON_INDEX, rel, os.path.relpath(bm.PENDING, E.ROOT)])
+    before = E.snapshot([STAY, MJSON, MJSON_INDEX, rel, os.path.relpath(bm.PENDING, E.ROOT), slide_rel(date)])
     save_bytes(rel, raw)
     src = E.read(STAY)
     entries = [e for e in minutes_entries(src) if e["date"] != date]
@@ -386,6 +542,7 @@ def api_minutes_add(d):
         bm.save_pending(pending + [date])
         note = ("Not in the minutes search yet: %s. The PDF and the list are done; "
                 "ask Claude to add the waiting months to the search." % problem)
+    note += auto_slide(date, before)
     write_minutes(src, entries)
     E.record("minutes", before, {"kind": "minutes", "page": "Stay informed",
                                  "old": "(replaced the PDF)" if replacing else "",
@@ -712,12 +869,21 @@ def api_res_save(d):
         L["items"].remove(it)
         T["items"].append(it)
         ids.add(T["id"])
+    slide_note = ""
+    if L["kind"] == "meetings" and raw and not slide_size(it["date"]) and it["href"].lower().endswith((".pdf", ".pptx")):
+        rel_deck = it["href"][3:]
+        before.setdefault(slide_rel(it["date"]), None)
+        try:
+            make_slide(it["date"], rel_deck)
+            slide_note = " Slide 1 now sits beside the meeting's card when it is the latest; pick another slide on the Minutes tab."
+        except E.Problem:
+            pass
     html_after = write_lists(srcs, lists, ids)
     if old_file and not referenced(old_file, html_after):
         remove_file(old_file)
     E.record("resource", before, {"kind": "resource", "page": PAGE_NAMES[L["page"]], "old": "" if new else (d.get("expect") or ""),
                                   "new": label, "note": ("added to " if new else "updated in ") + L["title"]})
-    return {"ok": True, "message": ("Added " if new else "Saved ") + label + "."}
+    return {"ok": True, "message": ("Added " if new else "Saved ") + label + "." + slide_note}
 
 
 def api_res_remove(d):
@@ -783,10 +949,10 @@ def api_res_reorder(d):
 
 def state():
     st = E.git_status()
-    return {"minutes": minutes_state(), "resources": resources_state(),
+    return {"minutes": minutes_state(), "slide": slide_state(), "resources": resources_state(),
             "changed": len(st["changed"]), "can_undo": st["can_undo"]}
 
 
 ACTIONS = {"minutes_add": api_minutes_add, "minutes_remove": api_minutes_remove,
            "res_save": api_res_save, "res_remove": api_res_remove, "res_move": api_res_move,
-           "res_reorder": api_res_reorder}
+           "res_reorder": api_res_reorder, "slide_set": api_slide_set, "slide_remove": api_slide_remove}

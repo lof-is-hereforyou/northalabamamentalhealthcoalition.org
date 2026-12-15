@@ -400,3 +400,15 @@ html { scroll-padding-top: 6rem; }
 .files li > a:first-child:focus-visible { outline: none; }
 .files li > a:first-child:focus-visible::after, .res-list li > a:first-child:focus-visible::after { outline: 3px solid var(--blue, #1F4E96); outline-offset: 1px; }
 .files li .kind, .res-list li .kind { cursor: pointer; }
+
+/* A slide from the featured presentation beside the latest-meeting card (2026-12-15).
+   The Sitebuilder desk draws it (assets/img/meetings/YYYY-MM-DD.jpg); under it on phones. */
+.latest-minutes.has-slide { display: grid; grid-template-columns: minmax(0, 1fr) minmax(12rem, 19rem); gap: 1.25rem 1.75rem; align-items: center; max-width: 64rem; }
+.latest-slide { display: block; border-radius: 8px; line-height: 0; }
+.latest-slide img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 8px; box-shadow: 0 10px 24px -14px rgba(20, 23, 28, 0.45); background: #fff; }
+.latest-slide:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+@media (prefers-reduced-motion: no-preference) {
+  .latest-slide img { transition: transform 0.25s ease, box-shadow 0.25s ease; }
+  .latest-slide:hover img { transform: translateY(-3px); box-shadow: 0 16px 28px -16px rgba(20, 23, 28, 0.5); }
+}
+@media (max-width: 48rem) { .latest-minutes.has-slide { grid-template-columns: 1fr; } .latest-slide { max-width: 26rem; } }

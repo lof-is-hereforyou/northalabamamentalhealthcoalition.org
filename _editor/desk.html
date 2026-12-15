@@ -160,6 +160,26 @@
     ]);
     box.appendChild(el('div', { 'class': 'card' }, [el('h2', { text: 'Add a month’s minutes' }), add]));
 
+    // Picture beside the latest-meeting card: a slide from that meeting's presentation.
+    var sl = S.slide;
+    if (sl) {
+      var pic = el('div', { 'class': 'card' }, [el('h2', { text: 'Picture beside the latest meeting (' + sl.label + ')' })]);
+      if (sl.has) pic.appendChild(el('p', null, [el('img', { src: sl.img + '?t=' + Date.now(), alt: 'The slide now shown', style: 'max-width:22rem;width:100%;border:1px solid #d8dde4;border-radius:8px' })]));
+      if (!sl.deck) {
+        pic.appendChild(el('p', { 'class': 'hint', text: 'No presentation yet. Add it under Meeting and presentation materials (Resources tab), with this meeting\u2019s date, and slide 1 appears here and on the page by itself.' }));
+      } else {
+        var num = el('input', { type: 'number', id: 'sl-n', min: '1', max: sl.pages ? String(sl.pages) : null, value: '1', style: 'width:6rem' });
+        var row = [el('p', { 'class': 'hint', text: 'From \u201c' + sl.deck + '\u201d' + (sl.pages ? ' (' + sl.pages + ' slides).' : '.') + (sl.has ? '' : ' No picture is showing now.') })];
+        if (sl.can_pick) row.push(el('label', { 'for': 'sl-n', text: 'Slide number' }), num);
+        row.push(el('div', { 'class': 'full' }, [
+          btn(sl.can_pick ? 'Use this slide' : (sl.has ? 'Draw slide 1 again' : 'Show slide 1'), function () { post('slide_set', { date: sl.date, page: sl.can_pick ? Number(num.value || 1) : 1 }); }, 'primary'),
+          sl.has ? btn('No picture', function () { post('slide_remove', { date: sl.date }); }) : null
+        ]));
+        pic.appendChild(el('div', { 'class': 'edit' }, row));
+      }
+      box.appendChild(pic);
+    }
+
     var waiting = S.minutes.filter(function (m) { return !m.in_search; }).length;
     var list = el('div', { 'class': 'card' }, [el('h2', { text: 'Minutes on the site (' + S.minutes.length + ')' }),
       waiting ? el('p', { 'class': 'note', text: waiting + ' month(s) are not in the minutes search yet. Ask Claude to add the waiting months to the search.' }) : null]);
