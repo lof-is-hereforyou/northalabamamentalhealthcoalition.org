@@ -33,7 +33,7 @@ LOCK = threading.Lock()
 def disk_build():
     """A stamp for the editor's own files as they are on disk right now."""
     try:
-        return str(int(max(os.path.getmtime(os.path.join(HERE, n)) for n in ("editor.py", "overlay.js", "overlay.css"))))
+        return str(int(max(os.path.getmtime(os.path.join(HERE, n)) for n in ("editor.py", "overlay.js", "overlay.css", "desk.py", "desk.html", "tools/build_minutes.py"))))
     except OSError:
         return "?"
 
@@ -795,7 +795,7 @@ def api_discard(d):
     code, out = git("checkout", "--", ".")
     if code != 0:
         raise Problem("Could not discard: " + out)
-    git("clean", "-fd", "--", "assets")
+    git("clean", "-fd", "--", "assets", "files")
     del UNDO[:]
     save_log([])
     return {"ok": True, "message": "All unpublished changes were discarded. Reloading."}
@@ -847,6 +847,12 @@ def api_golive(d):
 ACTIONS = {"text": api_text, "image": api_image, "link": api_link, "addlink": api_addlink, "unlink": api_unlink, "undo": api_undo, "discard": api_discard,
            "publish": api_publish, "golive": api_golive}
 
+# The Minutes & resources desk (desk.py, desk.html): list editing for Stay Informed and Resources.
+sys.path.insert(0, HERE)
+import desk as _desk  # noqa: E402
+_desk.setup(sys.modules[__name__])
+ACTIONS.update(_desk.ACTIONS)
+
 
 # ----------------------------------------------------------------- HTTP server
 class Handler(BaseHTTPRequestHandler):
@@ -884,6 +890,12 @@ class Handler(BaseHTTPRequestHandler):
             if name in ("overlay.js", "overlay.css"):
                 with open(os.path.join(HERE, name), "rb") as f:
                     return self.send(200, f.read(), "text/css" if name.endswith(".css") else "application/javascript")
+            if name == "desk":
+                with open(os.path.join(HERE, "desk.html"), "rb") as f:
+                    return self.send(200, f.read())
+            if name == "api/desk":
+                with LOCK:
+                    return self.send_json(_desk.state())
             if name == "api/status":
                 with LOCK:
                     return self.send_json(git_status())

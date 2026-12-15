@@ -89,6 +89,7 @@
     staleNote,
     el('span', { 'class': 'lofed-gap' }),
     undoBtn,
+    btn('Minutes & resources', function () { location.href = '/__editor/desk#' + (location.pathname.indexOf('/resources/') === 0 ? 'resources' : 'minutes'); }),
     btn('Changes', showChanges),
     btn('Publish to staging', showPublish, 'primary'),
     btn('Go live', showGoLive, 'danger')

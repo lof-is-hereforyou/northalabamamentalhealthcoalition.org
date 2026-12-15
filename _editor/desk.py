@@ -1,0 +1,492 @@
+"""Minutes & resources desk for the NAMHC Sitebuilder.
+
+Served by editor.py at http://localhost:8020/__editor/desk. It edits two pages
+that are lists more than prose:
+
+  Stay Informed   add a month's minutes (PDF into files/minutes/, a line in
+                  the year list, and the text into the minutes search), replace
+                  or remove a month.
+  Resources       add, edit, reorder and remove partner logos and the two lists
+                  of PDFs (Resource materials, Meeting and presentation materials).
+
+Every change goes through the Sitebuilder's own change log, so Undo, Changes,
+Publish to staging and Go live work the same as for text edits.
+Uses only the Python standard library (the minutes search text also needs
+pdftotext and pdfplumber; without them a month waits in minutes-pending.json).
+"""
+import base64, datetime, html, os, re, struct, sys
+
+E = None  # the editor module (editor.py), set by setup()
+HERE = os.path.dirname(os.path.abspath(__file__))
+STAY = "stay-informed/index.html"
+RES = "resources/index.html"
+MJSON = "stay-informed/search/minutes.json"
+MAX_MB = 25
+
+MINUTE_LI = re.compile(
+    r'<li><a href="\.\./files/minutes/(\d{4}-\d\d-\d\d)-namhc-minutes\.pdf">([^<]*)</a> <span class="kind">PDF</span></li>')
+LOGO_LI = re.compile(
+    r'<li><a href="([^"]+)" target="_blank" rel="noopener"><img src="([^"]+)" width="(\d+)" height="(\d+)" alt="" loading="lazy">([^<]*)</a></li>')
+FILE_LI = re.compile(r'<li><a href="([^"]+)"( target="_blank" rel="noopener")?>([^<]*)</a> <span class="kind">([^<]*)</span></li>')
+FILE_KINDS = {".pdf": "PDF", ".docx": "Word", ".pptx": "PowerPoint", ".xlsx": "Excel"}
+LOGO_KINDS = {".png", ".jpg", ".svg"}
+
+
+def setup(editor):
+    global E
+    E = editor
+
+
+def tools():
+    sys.path.insert(0, os.path.join(HERE, "tools"))
+    import build_minutes
+    return build_minutes
+
+
+def bad(msg):
+    raise E.Problem(msg)
+
+
+def upload(d, key="data"):
+    data = d.get(key)
+    if not data:
+        return None
+    try:
+        raw = base64.b64decode(data.split(",")[-1])
+    except Exception:
+        bad("The file could not be read. Try choosing it again.")
+    if len(raw) > MAX_MB * 1024 * 1024:
+        bad("That file is over %d MB. Make it smaller and try again." % MAX_MB)
+    return raw
+
+
+def save_bytes(rel, raw):
+    p = os.path.join(E.ROOT, rel)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, "wb") as f:
+        f.write(raw)
+
+
+def remove_file(rel):
+    p = os.path.join(E.ROOT, rel)
+    if os.path.exists(p):
+        os.remove(p)
+
+
+def referenced(rel, skip_page=None, skip_html=None):
+    """Is files/x.pdf (or an image) still linked from any page?"""
+    name = rel.split("/", 1)[1] if "/" in rel else rel
+    for page in E.all_html():
+        text = skip_html if page == skip_page else E.read(page)
+        if name in text:
+            return True
+    return False
+
+
+def slug(text):
+    s = re.sub(r"[^a-z0-9]+", "-", html.unescape(text).lower()).strip("-")
+    return s[:70].strip("-") or "file"
+
+
+def unique(folder, stem, ext, keep=None):
+    rel = "%s/%s%s" % (folder, stem, ext)
+    n = 2
+    while os.path.exists(os.path.join(E.ROOT, rel)) and rel != keep:
+        rel = "%s/%s-%d%s" % (folder, stem, n, ext)
+        n += 1
+    return rel
+
+
+def text_in(value, label, limit=200):
+    v = E.norm(value)
+    if not v:
+        bad("Please fill in the %s." % label)
+    if len(v) > limit:
+        bad("The %s is too long." % label)
+    return v
+
+
+# ================================================================ minutes
+MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August",
+          "September", "October", "November", "December"]
+
+
+def minute_label(date):
+    y, m, d = (int(x) for x in date.split("-"))
+    return "%s %d, %d minutes" % (MONTHS[m - 1], d, y)
+
+
+def minutes_region(src):
+    sec = src.find('<section class="alt" id="minutes">')
+    a = src.find('<details class="year"', sec)
+    b = src.rfind("</details>", sec, src.find("</section>", sec)) + len("</details>")
+    if sec < 0 or a < 0 or b < a:
+        bad("The minutes list on the Stay Informed page has an unexpected layout. Ask Claude to look at it.")
+    return a, b
+
+
+def minutes_entries(src):
+    a, b = minutes_region(src)
+    return [{"date": m.group(1), "label": html.unescape(m.group(2))} for m in MINUTE_LI.finditer(src[a:b])]
+
+
+def render_minutes(entries):
+    years = {}
+    for e in sorted(entries, key=lambda e: e["date"], reverse=True):
+        years.setdefault(e["date"][:4], []).append(e)
+    out = []
+    for i, (year, items) in enumerate(sorted(years.items(), reverse=True)):
+        out.append('        <details class="year"%s>' % (" open" if i < 2 else ""))
+        out.append("          <summary>%s meeting minutes</summary>" % year)
+        out.append('          <ul class="files">')
+        for e in items:
+            out.append('            <li><a href="../files/minutes/%s-namhc-minutes.pdf">%s</a> <span class="kind">PDF</span></li>'
+                       % (e["date"], html.escape(e["label"], quote=False)))
+        out.append("          </ul>")
+        out.append("        </details>")
+    return "\n".join(out).lstrip()
+
+
+def write_minutes(src, entries):
+    a, b = minutes_region(src)
+    E.write(STAY, src[:a] + render_minutes(entries) + src[b:])
+
+
+def minutes_state():
+    bm = tools()
+    src = E.read(STAY)
+    try:
+        in_search = {m["date"] for m in bm.load_json()["meetings"]}
+    except Exception:
+        in_search = set()
+    pending = set(bm.load_pending())
+    return [{"date": e["date"], "label": e["label"], "in_search": e["date"] in in_search,
+             "pending": e["date"] in pending} for e in minutes_entries(src)]
+
+
+def api_minutes_add(d):
+    date = (d.get("date") or "").strip()
+    try:
+        datetime.date.fromisoformat(date)
+    except ValueError:
+        bad("Please choose the meeting date.")
+    raw = upload(d)
+    if not raw or raw[:5] != b"%PDF-":
+        bad("Please choose the minutes as a PDF file.")
+    bm = tools()
+    rel = "files/minutes/%s-namhc-minutes.pdf" % date
+    replacing = os.path.exists(os.path.join(E.ROOT, rel))
+    before = E.snapshot([STAY, MJSON, rel, os.path.relpath(bm.PENDING, E.ROOT)])
+    save_bytes(rel, raw)
+    src = E.read(STAY)
+    entries = [e for e in minutes_entries(src) if e["date"] != date]
+    entries.append({"date": date, "label": minute_label(date)})
+    write_minutes(src, entries)
+    note, pending = "", bm.load_pending()
+    try:
+        entry, problem = bm.meeting_entry(date, os.path.join(E.ROOT, rel))
+    except Exception as ex:
+        entry, problem = None, "this Mac cannot read PDF text yet (%s)" % ex.__class__.__name__
+    if entry:
+        data = bm.load_json()
+        data["meetings"] = [m for m in data["meetings"] if m["date"] != date] + [entry]
+        bm.save_json(data)
+        bm.save_pending([p for p in pending if p != date])
+        note = "Added to the minutes search (%d sections)." % len(entry["sections"])
+        if problem:
+            note += " Check: " + problem
+    else:
+        bm.save_pending(pending + [date])
+        note = ("Not in the minutes search yet: %s. The PDF and the list are done; "
+                "ask Claude to add the waiting months to the search." % problem)
+    E.record("minutes", before, {"kind": "minutes", "page": "Stay informed",
+                                 "old": "(replaced the PDF)" if replacing else "",
+                                 "new": minute_label(date), "note": note})
+    return {"ok": True, "message": ("Replaced " if replacing else "Added ") + minute_label(date) + ". " + note}
+
+
+def api_minutes_remove(d):
+    date = (d.get("date") or "").strip()
+    bm = tools()
+    src = E.read(STAY)
+    entries = minutes_entries(src)
+    if date not in {e["date"] for e in entries}:
+        bad("That month is not in the list. Reload this page.")
+    rel = "files/minutes/%s-namhc-minutes.pdf" % date
+    before = E.snapshot([STAY, MJSON, rel, os.path.relpath(bm.PENDING, E.ROOT)])
+    write_minutes(src, [e for e in entries if e["date"] != date])
+    data = bm.load_json()
+    data["meetings"] = [m for m in data["meetings"] if m["date"] != date]
+    bm.save_json(data)
+    bm.save_pending([p for p in bm.load_pending() if p != date])
+    if not referenced(rel):
+        remove_file(rel)
+    E.record("minutes", before, {"kind": "minutes", "page": "Stay informed", "old": minute_label(date),
+                                 "new": "(removed)", "note": "PDF, list line and search text removed"})
+    return {"ok": True, "message": "Removed %s." % minute_label(date)}
+
+
+# ================================================================ resources
+def resource_lists(src):
+    """The editable lists on the Resources page, in page order."""
+    out = []
+    part = src.find('id="partners"')
+    end = src.find("</section>", part)
+    for m in re.finditer(r'<h2[^>]*>([^<]*)</h2>\s*<ul class="logos">(.*?)</ul>', src[part:end], re.S):
+        out.append({"id": "logos-%d" % len(out), "kind": "logos", "title": html.unescape(m.group(1)),
+                    "s": part + m.start(2), "e": part + m.end(2)})
+    for sid in ("resource-materials", "meeting-materials"):
+        a = src.find('id="%s"' % sid)
+        if a < 0:
+            continue
+        b = src.find("</section>", a)
+        m = re.search(r'<h2[^>]*>([^<]*)</h2>.*?<ul class="files">(.*?)</ul>', src[a:b], re.S)
+        if m:
+            out.append({"id": sid, "kind": "files", "title": html.unescape(m.group(1)),
+                        "s": a + m.start(2), "e": a + m.end(2)})
+    for L in out:
+        L["items"] = [item_of(L["kind"], t) for t in re.findall(r"<li>.*?</li>", src[L["s"]:L["e"]], re.S)]
+    return out
+
+
+def item_of(kind, raw):
+    m = (LOGO_LI if kind == "logos" else FILE_LI).fullmatch(raw)
+    if not m:
+        return {"raw": raw, "fixed": True}
+    if kind == "logos":
+        return {"url": html.unescape(m.group(1)), "img": m.group(2), "w": int(m.group(3)), "h": int(m.group(4)),
+                "name": html.unescape(m.group(5))}
+    return {"href": html.unescape(m.group(1)), "external": bool(m.group(2)), "title": html.unescape(m.group(3)),
+            "kindlabel": m.group(4)}
+
+
+def render_item(kind, it):
+    if it.get("fixed"):
+        return it["raw"]
+    if kind == "logos":
+        return ('<li><a href="%s" target="_blank" rel="noopener"><img src="%s" width="%d" height="%d" alt="" loading="lazy">%s</a></li>'
+                % (html.escape(it["url"]), html.escape(it["img"]), it["w"], it["h"], html.escape(it["name"], quote=False)))
+    return ('<li><a href="%s"%s>%s</a> <span class="kind">%s</span></li>'
+            % (html.escape(it["href"]), ' target="_blank" rel="noopener"' if it["external"] else "",
+               html.escape(it["title"], quote=False), html.escape(it["kindlabel"], quote=False)))
+
+
+def write_lists(src, lists, changed_ids):
+    edits = []
+    for L in lists:
+        if L["id"] in changed_ids:
+            body = "".join("\n          " + render_item(L["kind"], it) for it in L["items"]) + "\n        "
+            edits.append((L["s"], L["e"], body))
+    for s, e, body in sorted(edits, reverse=True):
+        src = src[:s] + body + src[e:]
+    E.write(RES, src)
+    return src
+
+
+def find_list(lists, lid):
+    for L in lists:
+        if L["id"] == lid:
+            return L
+    bad("That list was not found. Reload this page.")
+
+
+def check_item(L, idx, expect):
+    if not (0 <= idx < len(L["items"])):
+        bad("That entry was not found. Reload this page.")
+    it = L["items"][idx]
+    if it.get("fixed"):
+        bad("This entry has a layout the desk does not edit. Use the Sitebuilder on the page, or ask Claude.")
+    key = it.get("name") or it.get("title")
+    if expect is not None and key != expect:
+        bad("The page changed since this list was loaded. Reload this page and try again.")
+    return it
+
+
+def resources_state():
+    out = []
+    for L in resource_lists(E.read(RES)):
+        out.append({"id": L["id"], "kind": L["kind"], "title": L["title"],
+                    "items": [{k: v for k, v in it.items() if k != "raw"} for it in L["items"]]})
+    return out
+
+
+def image_size(raw, ext):
+    try:
+        if ext == ".png" and raw[:8] == b"\x89PNG\r\n\x1a\n":
+            return struct.unpack(">II", raw[16:24])
+        if ext == ".jpg" and raw[:3] == b"\xff\xd8\xff":
+            i = 2
+            while i < len(raw) - 9:
+                if raw[i] != 0xFF:
+                    i += 1
+                    continue
+                marker = raw[i + 1]
+                if marker in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
+                    h, w = struct.unpack(">HH", raw[i + 5:i + 9])
+                    return w, h
+                i += 2 + struct.unpack(">H", raw[i + 2:i + 4])[0]
+        if ext == ".svg":
+            t = raw[:4000].decode("utf-8", "replace")
+            if "<svg" not in t or re.search(r"<script|on\w+\s*=", t, re.I):
+                return None
+            vb = re.search(r'viewBox="\s*[-\d.]+[ ,]+[-\d.]+[ ,]+([\d.]+)[ ,]+([\d.]+)', t)
+            if vb:
+                return float(vb.group(1)), float(vb.group(2))
+            w, h = re.search(r'\bwidth="([\d.]+)', t), re.search(r'\bheight="([\d.]+)', t)
+            if w and h:
+                return float(w.group(1)), float(h.group(1))
+    except Exception:
+        return None
+    return None
+
+
+def save_logo(raw, filename, name):
+    ext = os.path.splitext(filename or "")[1].lower().replace(".jpeg", ".jpg")
+    if ext not in LOGO_KINDS:
+        bad("Logos can be PNG, JPG or SVG files.")
+    if len(raw) > 3 * 1024 * 1024:
+        bad("That logo is over 3 MB. Please use a smaller file.")
+    size = image_size(raw, ext)
+    if not size:
+        bad("That logo file could not be read. Try saving it again as PNG.")
+    w, h = size
+    scale = min(1.0, 400.0 / w, 300.0 / h)
+    rel = unique("assets/img/partners", slug(name), ext)
+    save_bytes(rel, raw)
+    return rel, max(1, int(round(w * scale))), max(1, int(round(h * scale)))
+
+
+def api_res_save(d):
+    src = E.read(RES)
+    lists = resource_lists(src)
+    L = find_list(lists, d.get("list"))
+    idx = int(d.get("index", -1))
+    new = idx < 0
+    raw = upload(d)
+    touched = [RES]
+    old_file = None
+    if L["kind"] == "logos":
+        name = text_in(d.get("name"), "organization's name", 120)
+        url = (d.get("url") or "").strip()
+        if not re.match(r"^https?://[^\s\"<>]+\.[^\s\"<>]+$", url):
+            bad("Please give the organization's web address, starting with https://")
+        it = {} if new else dict(check_item(L, idx, d.get("expect")))
+        if new and not raw:
+            bad("Please choose the organization's logo.")
+        before = None
+        if raw:
+            before_rels = touched
+            rel, w, h = save_logo(raw, d.get("filename"), name)
+            before = E.snapshot(before_rels + [rel])
+            before[rel] = None
+            if not new:
+                old_file = os.path.normpath(os.path.join("resources", it["img"])).replace(os.sep, "/")
+                before[old_file] = open(os.path.join(E.ROOT, old_file), "rb").read() if os.path.exists(os.path.join(E.ROOT, old_file)) else None
+            it.update({"img": "../" + rel, "w": w, "h": h})
+        it.update({"name": name, "url": url})
+        label = name
+    else:
+        title = text_in(d.get("title"), "title", 160)
+        it = {} if new else dict(check_item(L, idx, d.get("expect")))
+        url = (d.get("url") or "").strip()
+        before = None
+        if raw:
+            ext = os.path.splitext(d.get("filename") or "")[1].lower()
+            if ext not in FILE_KINDS:
+                bad("Materials can be PDF, Word, PowerPoint or Excel files.")
+            if ext == ".pdf" and raw[:5] != b"%PDF-":
+                bad("That file does not look like a PDF.")
+            keep = None
+            if not new and not it.get("external"):
+                old_file = os.path.normpath(os.path.join("resources", it["href"])).replace(os.sep, "/")
+                if old_file.endswith(ext):
+                    keep = old_file
+            rel = keep or unique("files/materials", slug(title), ext)
+            before = E.snapshot(touched + [rel] + ([old_file] if old_file and old_file != rel else []))
+            save_bytes(rel, raw)
+            if old_file == rel:
+                old_file = None
+            it.update({"href": "../" + rel, "external": False, "kindlabel": FILE_KINDS[ext]})
+        elif url:
+            if not re.match(r"^https?://[^\s\"<>]+\.[^\s\"<>]+$", url):
+                bad("A web link must start with https://")
+            if not new and not it.get("external"):
+                old_file = os.path.normpath(os.path.join("resources", it["href"])).replace(os.sep, "/")
+            it.update({"href": url, "external": True, "kindlabel": "Link"})
+        elif new:
+            bad("Please choose a file, or give a web link.")
+        it["title"] = title
+        label = title
+    if before is None:
+        before = E.snapshot(touched + ([old_file] if old_file else []))
+    if new:
+        pos = "top" if L["kind"] == "files" else d.get("pos", "end")
+        L["items"].insert(0 if pos == "top" else len(L["items"]), it)
+    else:
+        L["items"][idx] = it
+    ids = {L["id"]}
+    to = d.get("to")
+    if to and to != L["id"]:
+        T = find_list(lists, to)
+        if T["kind"] != L["kind"]:
+            bad("An entry can only move to a list of the same kind.")
+        L["items"].remove(it)
+        T["items"].append(it)
+        ids.add(T["id"])
+    html_after = write_lists(src, lists, ids)
+    if old_file and not referenced(old_file, RES, html_after):
+        remove_file(old_file)
+    E.record("resource", before, {"kind": "resource", "page": "Resources", "old": "" if new else (d.get("expect") or ""),
+                                  "new": label, "note": ("added to " if new else "updated in ") + L["title"]})
+    return {"ok": True, "message": ("Added " if new else "Saved ") + label + "."}
+
+
+def api_res_remove(d):
+    src = E.read(RES)
+    lists = resource_lists(src)
+    L = find_list(lists, d.get("list"))
+    idx = int(d.get("index", -1))
+    it = check_item(L, idx, d.get("expect"))
+    path = it.get("img") or ("" if it.get("external") else it.get("href"))
+    rel = os.path.normpath(os.path.join("resources", path)).replace(os.sep, "/") if path else None
+    before = E.snapshot([RES] + ([rel] if rel else []))
+    del L["items"][idx]
+    html_after = write_lists(src, lists, {L["id"]})
+    kept = ""
+    if rel:
+        if referenced(rel, RES, html_after):
+            kept = " (its file stays: another list still links to it)"
+        else:
+            remove_file(rel)
+    label = it.get("name") or it.get("title")
+    E.record("resource", before, {"kind": "resource", "page": "Resources", "old": label, "new": "(removed)",
+                                  "note": "from " + L["title"]})
+    return {"ok": True, "message": "Removed %s%s." % (label, kept)}
+
+
+def api_res_move(d):
+    src = E.read(RES)
+    lists = resource_lists(src)
+    L = find_list(lists, d.get("list"))
+    idx = int(d.get("index", -1))
+    it = check_item(L, idx, d.get("expect"))
+    j = idx + (-1 if d.get("dir") == "up" else 1)
+    if not (0 <= j < len(L["items"])):
+        return {"ok": True, "message": "Already at the %s." % ("top" if j < 0 else "bottom")}
+    before = E.snapshot([RES])
+    L["items"][idx], L["items"][j] = L["items"][j], L["items"][idx]
+    write_lists(src, lists, {L["id"]})
+    label = it.get("name") or it.get("title")
+    E.record("resource", before, {"kind": "resource", "page": "Resources", "old": label,
+                                  "new": "moved " + ("up" if j < idx else "down"), "note": L["title"]})
+    return {"ok": True, "message": "Moved %s %s." % (label, "up" if j < idx else "down")}
+
+
+def state():
+    st = E.git_status()
+    return {"minutes": minutes_state(), "resources": resources_state(),
+            "changed": len(st["changed"]), "can_undo": st["can_undo"]}
+
+
+ACTIONS = {"minutes_add": api_minutes_add, "minutes_remove": api_minutes_remove,
+           "res_save": api_res_save, "res_remove": api_res_remove, "res_move": api_res_move}

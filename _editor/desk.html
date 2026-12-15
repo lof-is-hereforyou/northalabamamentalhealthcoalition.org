@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minutes &amp; resources · NAMHC Sitebuilder</title>
+<style>
+  :root { --blue: #60A0FD; --deep: #1D4F91; --wash: #EEF5FF; --ink: #1F2933; --muted: #5B6670; --rule: #D9DEE5; --ok: #1E7B45; --warn: #9A5B00; --bad: #B42318; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: #F4F6F9; }
+  header { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; padding: .7rem 1.25rem; background: #fff; border-bottom: 1px solid var(--rule); }
+  header strong { font-size: 1.05rem; }
+  header .gap { flex: 1; }
+  .note { color: var(--muted); font-size: .9rem; }
+  main { max-width: 62rem; margin: 0 auto; padding: 1.25rem; }
+  .tabs { display: flex; gap: .5rem; margin: .25rem 0 1.25rem; }
+  .tabs button { font-size: 1rem; padding: .5rem 1rem; border-radius: 999px; border: 1px solid var(--rule); background: #fff; cursor: pointer; }
+  .tabs button[aria-selected="true"] { background: var(--deep); color: #fff; border-color: var(--deep); }
+  .card { background: #fff; border: 1px solid var(--rule); border-radius: 10px; padding: 1rem 1.25rem; margin-bottom: 1.25rem; }
+  h2 { font-size: 1.2rem; margin: 0 0 .25rem; }
+  h3 { font-size: 1rem; margin: 1rem 0 .4rem; }
+  p { margin: .25rem 0 .75rem; }
+  ul.rows { list-style: none; margin: 0; padding: 0; }
+  ul.rows li { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; padding: .45rem 0; border-top: 1px solid #EEF0F3; }
+  ul.rows li:first-child { border-top: 0; }
+  .grow { flex: 1; min-width: 12rem; }
+  .sub { display: block; color: var(--muted); font-size: .85rem; word-break: break-all; }
+  .logo { width: 72px; height: 40px; object-fit: contain; background: #fff; border: 1px solid #EEF0F3; border-radius: 6px; }
+  .badge { font-size: .8rem; padding: .1rem .55rem; border-radius: 999px; background: #E7F5EC; color: var(--ok); white-space: nowrap; }
+  .badge.wait { background: #FFF4E0; color: var(--warn); }
+  button, .btn { font: inherit; font-size: .9rem; padding: .35rem .8rem; border-radius: 6px; border: 1px solid var(--rule); background: #fff; color: var(--ink); cursor: pointer; text-decoration: none; }
+  button:hover, .btn:hover { border-color: var(--deep); }
+  button.primary { background: var(--deep); border-color: var(--deep); color: #fff; }
+  button.danger { color: var(--bad); }
+  button:disabled { opacity: .5; cursor: default; }
+  button:focus-visible, input:focus-visible, select:focus-visible, .btn:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  form.edit { display: grid; grid-template-columns: 11rem 1fr; gap: .5rem .75rem; align-items: center; width: 100%; background: var(--wash); border-radius: 8px; padding: .8rem 1rem; margin: .4rem 0; }
+  form.edit label { font-weight: 600; font-size: .9rem; }
+  form.edit input[type=text], form.edit input[type=url], form.edit input[type=date], form.edit select { font: inherit; padding: .35rem .5rem; border: 1px solid #B8C2CE; border-radius: 6px; width: 100%; }
+  form.edit .full { grid-column: 1 / -1; display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+  form.edit .hint { grid-column: 2; color: var(--muted); font-size: .85rem; margin-top: -.3rem; }
+  @media (max-width: 40rem) { form.edit { grid-template-columns: 1fr; } form.edit .hint { grid-column: 1; } }
+  #toast { position: fixed; left: 50%; bottom: 1.25rem; transform: translateX(-50%); max-width: 40rem; padding: .7rem 1rem; border-radius: 8px; background: var(--ink); color: #fff; box-shadow: 0 6px 20px rgba(0,0,0,.2); }
+  #toast.bad { background: var(--bad); }
+  #busy { color: var(--deep); font-weight: 600; }
+</style>
+</head>
+<body>
+<header>
+  <strong>NAMHC Sitebuilder · Minutes &amp; resources</strong>
+  <span id="busy" hidden>Working…</span>
+  <span class="gap"></span>
+  <span class="note" id="pending"></span>
+  <button type="button" id="undo">Undo</button>
+  <a class="btn" href="/" id="back">Back to the site</a>
+</header>
+<main>
+  <p class="note">Changes here are saved into the pages right away. When you are done, go back to the site and press <strong>Publish to staging</strong> in the Sitebuilder bar, then <strong>Go live</strong>.</p>
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" id="tab-minutes" aria-controls="minutes" aria-selected="true">Stay Informed: minutes</button>
+    <button type="button" role="tab" id="tab-resources" aria-controls="resources" aria-selected="false">Resources</button>
+  </div>
+  <section id="minutes" role="tabpanel" aria-labelledby="tab-minutes"></section>
+  <section id="resources" role="tabpanel" aria-labelledby="tab-resources" hidden></section>
+</main>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<script>
+(function () {
+  'use strict';
+  var API = '/__editor/api/';
+  var S = null;
+  var openForm = null;
+
+  function el(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      if (k === 'text') n.textContent = attrs[k];
+      else if (k === 'on') Object.keys(attrs.on).forEach(function (e) { n.addEventListener(e, attrs.on[e]); });
+      else if (attrs[k] !== null && attrs[k] !== undefined && attrs[k] !== false) n.setAttribute(k, attrs[k] === true ? '' : attrs[k]);
+    });
+    (kids || []).forEach(function (c) { if (c) n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return n;
+  }
+  function btn(label, fn, cls, aria) { return el('button', { type: 'button', 'class': cls || null, 'aria-label': aria || null, text: label, on: { click: fn } }); }
+  var toastT;
+  function toast(msg, bad) {
+    var t = document.getElementById('toast');
+    t.textContent = msg; t.className = bad ? 'bad' : ''; t.hidden = false;
+    clearTimeout(toastT); toastT = setTimeout(function () { t.hidden = true; }, bad ? 9000 : 6000);
+  }
+  function busy(on) {
+    document.getElementById('busy').hidden = !on;
+    document.querySelectorAll('main button, header button').forEach(function (b) { b.disabled = on; });
+  }
+  function post(name, body) {
+    busy(true);
+    return fetch(API + name, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-LOF-Editor': '1' }, body: JSON.stringify(body || {}) })
+      .then(function (r) { return r.json(); })
+      .catch(function () { return { ok: false, message: 'The Sitebuilder is not responding. Is its Terminal window still open?' }; })
+      .then(function (res) {
+        busy(false);
+        toast(res.message || (res.ok ? 'Done.' : 'Something went wrong.'), !res.ok);
+        if (res.ok) { openForm = null; load(); }
+        return res;
+      });
+  }
+  function readFile(input) {
+    var f = input && input.files && input.files[0];
+    if (!f) return Promise.resolve(null);
+    return new Promise(function (ok, fail) {
+      var r = new FileReader();
+      r.onload = function () { ok({ data: r.result, filename: f.name }); };
+      r.onerror = fail;
+      r.readAsDataURL(f);
+    });
+  }
+  function load() {
+    return fetch(API + 'desk', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (s) {
+      S = s; render();
+    }).catch(function () { toast('Could not load the lists. Is the Sitebuilder still running?', true); });
+  }
+
+  // ---------- tabs
+  function showTab(which) {
+    ['minutes', 'resources'].forEach(function (k) {
+      document.getElementById(k).hidden = k !== which;
+      document.getElementById('tab-' + k).setAttribute('aria-selected', String(k === which));
+    });
+    try { sessionStorage.setItem('desk-tab', which); } catch (e) {}
+  }
+  document.getElementById('tab-minutes').addEventListener('click', function () { showTab('minutes'); });
+  document.getElementById('tab-resources').addEventListener('click', function () { showTab('resources'); });
+  document.getElementById('undo').addEventListener('click', function () { post('undo', {}); });
+
+  // ---------- minutes
+  function renderMinutes() {
+    var box = document.getElementById('minutes');
+    box.textContent = '';
+    var date = el('input', { type: 'date', id: 'm-date', required: true });
+    var file = el('input', { type: 'file', id: 'm-file', accept: 'application/pdf,.pdf', required: true });
+    var add = el('form', { 'class': 'edit', on: { submit: function (e) {
+      e.preventDefault();
+      if (!date.value) { toast('Please choose the meeting date.', true); return; }
+      readFile(file).then(function (f) {
+        if (!f) { toast('Please choose the minutes PDF.', true); return; }
+        var exists = S.minutes.some(function (m) { return m.date === date.value; });
+        if (exists && !confirm('Minutes for that date are already on the site. Replace that PDF?')) return;
+        post('minutes_add', { date: date.value, data: f.data, filename: f.filename });
+      });
+    } } }, [
+      el('label', { 'for': 'm-date', text: 'Meeting date' }), date,
+      el('label', { 'for': 'm-file', text: 'Minutes (PDF)' }), file,
+      el('span', { 'class': 'hint', text: 'Use the approved minutes. The PDF goes on the Stay Informed page and its text into the minutes search. Attendee lists, emails and phone numbers are left out of the search.' }),
+      el('div', { 'class': 'full' }, [el('button', { type: 'submit', 'class': 'primary', text: 'Add these minutes' })])
+    ]);
+    box.appendChild(el('div', { 'class': 'card' }, [el('h2', { text: 'Add a month’s minutes' }), add]));
+
+    var waiting = S.minutes.filter(function (m) { return !m.in_search; }).length;
+    var list = el('div', { 'class': 'card' }, [el('h2', { text: 'Minutes on the site (' + S.minutes.length + ')' }),
+      waiting ? el('p', { 'class': 'note', text: waiting + ' month(s) are not in the minutes search yet. Ask Claude to add the waiting months to the search.' }) : null]);
+    var year = null, ul = null;
+    S.minutes.forEach(function (m) {
+      var y = m.date.slice(0, 4);
+      if (y !== year) { year = y; list.appendChild(el('h3', { text: y })); ul = el('ul', { 'class': 'rows' }); list.appendChild(ul); }
+      var rep = el('input', { type: 'file', accept: 'application/pdf,.pdf', hidden: true, 'aria-label': 'New PDF for ' + m.label, on: { change: function () {
+        readFile(rep).then(function (f) { if (f) post('minutes_add', { date: m.date, data: f.data, filename: f.filename }); });
+      } } });
+      ul.appendChild(el('li', null, [
+        el('span', { 'class': 'grow' }, [el('a', { href: '/files/minutes/' + m.date + '-namhc-minutes.pdf', target: '_blank', rel: 'noopener', text: m.label })]),
+        m.in_search ? el('span', { 'class': 'badge', text: 'In the search' }) : el('span', { 'class': 'badge wait', text: 'Not in the search yet' }),
+        rep,
+        btn('Replace PDF', function () { rep.click(); }, null, 'Replace the PDF for ' + m.label),
+        btn('Remove', function () {
+          if (confirm('Remove ' + m.label + ' from the site? The PDF, its line on Stay Informed and its search text all go. You can Undo.')) post('minutes_remove', { date: m.date });
+        }, 'danger', 'Remove ' + m.label)
+      ]));
+    });
+    box.appendChild(list);
+  }
+
+  // ---------- resources
+  function resForm(L, it, idx) {
+    var isLogo = L.kind === 'logos', key = 'f-' + L.id + '-' + idx;
+    var name = el('input', { type: 'text', id: key + '-n', value: it ? (isLogo ? it.name : it.title) : '' });
+    var url = el('input', { type: 'url', id: key + '-u', placeholder: 'https://', value: it ? (isLogo ? it.url : (it.external ? it.href : '')) : '' });
+    var file = el('input', { type: 'file', id: key + '-f', accept: isLogo ? '.png,.jpg,.jpeg,.svg' : '.pdf,.docx,.pptx,.xlsx' });
+    var move = null;
+    if (isLogo && it) {
+      move = el('select', { id: key + '-m' }, S.resources.filter(function (x) { return x.kind === 'logos'; }).map(function (x) {
+        return el('option', { value: x.id, selected: x.id === L.id, text: x.title });
+      }));
+    }
+    var f = el('form', { 'class': 'edit', on: { submit: function (e) {
+      e.preventDefault();
+      readFile(file).then(function (up) {
+        var body = { list: L.id, index: it ? idx : -1, expect: it ? (isLogo ? it.name : it.title) : null, url: url.value.trim() };
+        if (isLogo) body.name = name.value; else body.title = name.value;
+        if (up) { body.data = up.data; body.filename = up.filename; }
+        if (move) body.to = move.value;
+        post('res_save', body);
+      });
+    } } }, [
+      el('label', { 'for': name.id, text: isLogo ? 'Organization' : 'Title' }), name,
+      el('label', { 'for': url.id, text: isLogo ? 'Website' : 'Or a web link' }), url,
+      el('label', { 'for': file.id, text: isLogo ? (it ? 'New logo (optional)' : 'Logo') : (it ? 'New file (optional)' : 'File') }), file,
+      el('span', { 'class': 'hint', text: isLogo ? 'PNG, JPG or SVG, ideally on a white or clear background.' : 'PDF (or Word, PowerPoint, Excel). Give a web link instead only for material that lives on another site.' }),
+      move ? el('label', { 'for': move.id, text: 'Show under' }) : null, move,
+      el('div', { 'class': 'full' }, [
+        el('button', { type: 'submit', 'class': 'primary', text: it ? 'Save' : 'Add' }),
+        btn('Cancel', function () { openForm = null; render(); })
+      ])
+    ]);
+    setTimeout(function () { name.focus(); }, 0);
+    return f;
+  }
+
+  function renderResources() {
+    var box = document.getElementById('resources');
+    box.textContent = '';
+    S.resources.forEach(function (L) {
+      var isLogo = L.kind === 'logos';
+      var card = el('div', { 'class': 'card' }, [el('h2', { text: L.title + ' (' + L.items.length + ')' }),
+        el('p', { 'class': 'note', text: isLogo ? 'Logo cards on the Resources page, in this order.' : 'Newest first. New entries go to the top.' })]);
+      var addKey = L.id + ':new';
+      card.appendChild(openForm === addKey ? resForm(L, null, -1)
+        : el('p', null, [btn(isLogo ? 'Add an organization' : 'Add material', function () { openForm = addKey; render(); }, 'primary')]));
+      var ul = el('ul', { 'class': 'rows' });
+      L.items.forEach(function (it, i) {
+        var label = isLogo ? it.name : it.title;
+        if (it.fixed) { ul.appendChild(el('li', null, [el('span', { 'class': 'grow note', text: '(an entry the desk does not edit)' })])); return; }
+        var key = L.id + ':' + i;
+        var li = el('li', null, [
+          isLogo ? el('img', { 'class': 'logo', src: '/resources/' + it.img, alt: '' }) : null,
+          el('span', { 'class': 'grow' }, [label, el('span', { 'class': 'sub', text: isLogo ? it.url : (it.external ? it.href : it.href.replace('../', '') + ' · ' + it.kindlabel) })]),
+          btn('↑', function () { post('res_move', { list: L.id, index: i, dir: 'up', expect: label }); }, null, 'Move ' + label + ' up'),
+          btn('↓', function () { post('res_move', { list: L.id, index: i, dir: 'down', expect: label }); }, null, 'Move ' + label + ' down'),
+          btn('Edit', function () { openForm = openForm === key ? null : key; render(); }, null, 'Edit ' + label),
+          btn('Remove', function () {
+            if (confirm('Remove ' + label + ' from ' + L.title + '? You can Undo.')) post('res_remove', { list: L.id, index: i, expect: label });
+          }, 'danger', 'Remove ' + label)
+        ]);
+        if (openForm === key) li.appendChild(resForm(L, it, i));
+        ul.appendChild(li);
+      });
+      card.appendChild(ul);
+      box.appendChild(card);
+    });
+  }
+
+  function render() {
+    renderMinutes();
+    renderResources();
+    document.getElementById('pending').textContent = S.changed ? S.changed + ' unpublished file change(s)' : 'Everything is published to staging';
+    document.getElementById('undo').disabled = !S.can_undo;
+  }
+
+  var t = 'minutes';
+  try { t = sessionStorage.getItem('desk-tab') || (location.hash === '#resources' ? 'resources' : 'minutes'); } catch (e) {}
+  if (location.hash === '#resources' || location.hash === '#minutes') t = location.hash.slice(1);
+  showTab(t);
+  load();
+})();
+</script>
+</body>
+</html>

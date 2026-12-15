@@ -192,8 +192,8 @@ details.year summary { cursor: pointer; font-family: var(--display); font-weight
 .site-footer ul { list-style: none; padding: 0; margin: 0; }
 .site-footer li { margin-bottom: 0.4rem; }
 .footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 2rem; }
-.hfy { display: flex; align-items: center; gap: 0.5rem; }
-.hfy .fish { color: var(--orange); }
+.hfy { display: flex; align-items: baseline; gap: 0.5rem; }
+.hfy .fish { display: inline-block; width: 25px; height: 20px; }
 .legal { margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid #3A3F47; }
 .legal p { max-width: none; margin: 0; }
 
