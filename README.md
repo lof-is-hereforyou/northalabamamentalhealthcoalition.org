@@ -43,15 +43,26 @@ Branches: `staging` = work in progress, `main` = live. Pages source is
 
 ## Monthly update
 
-1. Add the PDF as `files/minutes/YYYY-MM-DD-namhc-minutes.pdf` (copy it into
-   the folder in Finder).
-2. In `stay-informed/index.html`, add a line at the top of that year's list
-   (ask Claude, or copy the line above and change the date in the Sitebuilder).
-3. Any presentations go in `files/materials/` with a line under
-   "Meeting and presentation materials" in `resources/index.html`.
-4. Minutes search: rebuild `minutes.json` with the Little Orange Fish site's
-   `_editor/tools/build_minutes.py`, copy it to `stay-informed/search/minutes.json`,
-   and change each `"pdf"` to `../../files/minutes/<date>-namhc-minutes.pdf`.
+Use the Sitebuilder's **Minutes & resources** button (or open
+http://localhost:8020/__editor/desk while edit.command is running):
+
+1. **Stay Informed: minutes** tab: pick the meeting date, choose the approved
+   minutes PDF, press *Add these minutes*. It saves the PDF as
+   `files/minutes/YYYY-MM-DD-namhc-minutes.pdf`, adds the line to that year's
+   list (newest first; the two latest years start open) and adds the text to the
+   minutes search (`stay-informed/search/minutes.json`). *Replace PDF* and
+   *Remove* work per month.
+2. **Resources** tab: add presentations under "Meeting and presentation
+   materials" (newest first), and add, edit, reorder or remove partner logos and
+   resource materials. A logo can move to another group with *Show under*.
+3. Back on the site, press **Publish to staging**, then **Go live**. Undo and
+   Changes cover desk changes too.
+
+The minutes search text needs `pdftotext` and `pdfplumber` on the Mac. Without
+them the month is marked "Not in the search yet" and waits in
+`_editor/minutes-pending.json`; Claude adds it with
+`python3 _editor/tools/build_minutes.py --pending` (a copy of the LOF site's
+minutes builder; fixes to one belong in both).
 
 Calendar events are added in Google Calendar as before; the page picks them up.
 

@@ -271,3 +271,15 @@ html.form-modal-open { overflow: hidden; }
 .bg-gap-survey::before    { background-image: url("img/bg-gap-survey.jpg"); background-position: center 55%; }
 
 .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* A call-to-action card (Get Involved: the gap survey). Uses the page-title photo
+   treatment, so it carries .photo-bg and a .bg-<name> photo class too. */
+.cta-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2.5rem;
+  padding: clamp(1.5rem, 4vw, 2.5rem); border: 1px solid var(--rule); border-radius: 14px;
+  background: linear-gradient(180deg, #fff 0%, var(--blue-wash) 100%); }
+.cta-card > div { flex: 1 1 24rem; }
+.cta-card h2 { margin-top: 0; }
+.cta-card p { margin-bottom: 0; }
+.cta-card .actions { flex: 0 0 auto; margin: 0; }
+.cta-card .actions { max-width: 100%; }
+.cta-card .btn { white-space: normal; text-align: center; }
