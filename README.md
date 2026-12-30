@@ -31,7 +31,7 @@ Branches: `staging` = work in progress, `main` = live. Pages source is
 | `index.html` | Home |
 | `about/` | About, history, impact |
 | `stay-informed/` | Meeting details, the minutes list (one `<li>` per meeting) and meeting materials |
-| `stay-informed/search/` | Minutes search (`explorer.js` + `minutes.json`) |
+| `stay-informed/search/` | Minutes search (`explorer.js` draws it, `search-engine.js` ranks results, `synonyms.json` lists related words, text in `minutes.json`; `meaning.js` + `meaning/` are the optional "Search by meaning" AI model, index rebuilt with `node _editor/tools/build_meaning.mjs stay-informed/search`) |
 | `resources/` | Crisis lines, partner logos, resource materials |
 | `calendar/` | Google Calendar embed (calendars live in the coalition's Google account) |
 | `get-involved/` | Meeting details, video, survey link, contact |
