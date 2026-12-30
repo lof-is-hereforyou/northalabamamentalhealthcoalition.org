@@ -514,3 +514,17 @@ html { scroll-padding-top: 6rem; }
   .js-nav .nav .nav-cta a { padding: 0.4rem 0.6rem; font-size: 0.8rem; }
   .js-nav .site-header .wrap { gap: 0.35rem; }
 }
+
+/* Resources: The Mental Health Systems of Care, text beside a small map of the 13 systems. */
+.systems-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem 3rem; align-items: start; }
+.systems-map { display: grid; gap: 0.75rem; }
+.map-group { border-radius: 12px; padding: 0.9rem 1rem 1rem; background: var(--blue-wash); }
+.map-group.care { background: var(--cream); }
+.map-group.around { background: #fff; box-shadow: inset 0 0 0 1px var(--rule); }
+.map-group h3 { font-size: 1rem; margin: 0 0 0.6rem; }
+.map-group ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+.map-group li { max-width: none; margin: 0; display: flex; }
+.map-group a { flex: 1; display: flex; align-items: center; min-height: 2.75rem; padding: 0.45rem 0.75rem; border: 1px solid var(--rule); border-radius: 8px; background: #fff; color: var(--ink-strong); font-size: 0.9375rem; font-weight: 600; line-height: 1.25; text-decoration: none; }
+.map-group a:hover { border-color: var(--blue-deep); color: var(--blue-deep); }
+.map-group.around li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+@media (max-width: 60rem) { .systems-intro { grid-template-columns: minmax(0, 1fr); } }
