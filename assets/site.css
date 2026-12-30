@@ -273,6 +273,17 @@ html.lofed-edit .partner-wall > .partner-group { position: static; width: auto; 
 p.mx-section.mx-empty { font-weight: 600; color: var(--ink-strong); }
 mark { background: #D6E7FF; color: inherit; padding: 0 0.1em; border-radius: 2px; }
 .mx-source { margin: 0 0 0.75rem; font-size: 0.9375rem; }
+.mx-tools { margin: 0.5rem 0 1rem; }
+.mx-sort { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.5rem; }
+.mx-hit h2 { margin-bottom: 0.15rem; }
+.mx-hit:focus { outline: none; }
+.mx-date { margin: 0 0 0.6rem; font-weight: 600; color: var(--gray); }
+.mx-passage { border-left-color: var(--blue); }
+.mx-hit .mx-source { margin-top: 0.75rem; }
+.mx-more { margin-top: 1rem; }
+.mx-meaning { margin-top: 2rem; padding: 1.25rem 1.5rem; background: var(--cream); border-radius: 10px; }
+.mx-meaning > h2 { font-size: 1.35rem; margin-bottom: 0.4rem; }
+.mx-meaning .btn[aria-disabled] { opacity: 0.6; cursor: progress; }
 
 /* Placeholder content waiting on a decision; shown in the review copy only. */
 .todo { outline: 2px dashed var(--orange); outline-offset: 4px; }
