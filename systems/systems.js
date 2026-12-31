@@ -70,6 +70,7 @@
   });
   // over: the system under the pointer, or holding keyboard focus
   function draw(over) {
+    $('sys-map').classList.toggle('chosen', !!(chosen || over)); // the symbol makes room for the lines
     LINKS.forEach(function (l, i) {
       var other = l[0] === chosen ? l[1] : l[1] === chosen ? l[0] : '', cls = '';
       if (chosen) cls = !other ? 'off' : group(other) + ' on' + (other === (over || second) ? ' strong' : over || second ? ' soft' : '');
@@ -78,11 +79,17 @@
       lines[i].setAttribute('class', cls);
       if (/strong/.test(cls)) $('sys-lines').appendChild(lines[i]); // the brightest line goes on top
     });
-    var to = over && over !== chosen ? over : second, text;
-    if (!chosen) text = over ? names[over] + ': ' + about[over] + '.' : 'Select a system to see how it connects to the others.';
-    else if (to) text = near[to] ? names[chosen] + ' and ' + names[to] + ': ' + sentence(near[to]) : 'No direct connection is documented here between ' + names[chosen] + ' and ' + names[to] + '.';
-    else text = names[chosen] + ' is selected. Select another to see how the two connect, or click an empty area to clear.';
-    $('sys-caption').textContent = text;
+    // The line above the map says what to do next, or describes what is under the pointer or selected.
+    var to = over && over !== chosen ? over : second, say = $('sys-caption');
+    var name = function (id) { add(say, 'strong', names[id], group(id)); }, words = function (t) { say.appendChild(document.createTextNode(t)); };
+    var line = function (t) { words(' '); add(say, 'span', t); };
+    say.textContent = '';
+    // On a phone the map is a list and the line stays the same, so the buttons below it never move.
+    var small = getComputedStyle($('sys-lines')).display === 'none';
+    if (small || (!chosen && !over)) { add(say, 'strong', 'Select a system'); words(' to see how it connects to the others.'); }
+    else if (!chosen) { name(over); line(about[over] + '.'); }
+    else if (to) { name(chosen); words(' and '); name(to); line(near[to] ? sentence(near[to]) : 'No direct connection is documented here.'); }
+    else { name(chosen); line('Select another system to see how the two connect, or click an empty area to clear.'); }
   }
 
   // Opens one connection, in the list and on the map. An empty id closes it.
@@ -223,7 +230,6 @@
       t.classList.remove('paired', 'dim');
       t.classList.toggle('unlinked', !!id && me !== id && !near[me]);
     });
-    $('sys-map').classList.toggle('chosen', !!id);
     draw();
     address();
     $('feed-part').value = $('policy-part').value = id;

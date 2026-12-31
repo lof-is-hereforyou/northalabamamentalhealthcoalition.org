@@ -8,7 +8,7 @@
 /* Beside the map, the panel keeps the same height and scrolls by itself, so nothing on the page moves. */
 @media (min-width: 71.01rem) {
   .sys-explore { height: clamp(39.5rem, calc(100vh - 7rem), 44rem); }
-  .sys-stage { display: flex; flex-direction: column; justify-content: space-between; }
+  .sys-stage { display: flex; flex-direction: column; }
   .sys-map { flex: none; }
   .sys-detail { overflow-y: auto; scrollbar-width: thin; scrollbar-gutter: stable; min-height: 0; margin-left: -0.5rem; padding: 0 0.6rem 0 0.5rem; }
   .sys-detail .sys-head { display: block; position: sticky; top: 0; z-index: 1; padding-bottom: 0.3rem; background: #fff; }
@@ -21,7 +21,7 @@
 .sys-map .map-group { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
 .sys-map h4 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .sys-map ul { list-style: none; margin: 0; padding: 0; }
-.sys-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.2rem 1.75rem; max-width: none; margin: 0 0 1rem; font-size: 0.875rem; color: var(--gray); }
+.sys-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.2rem 1.75rem; max-width: none; margin: 0.75rem 0 0; font-size: 0.875rem; color: var(--gray); }
 .sys-key span::before { content: ""; display: inline-block; width: 1.1rem; height: 3px; margin-right: 0.5rem; border-radius: 2px; background: var(--k); vertical-align: 0.25em; }
 #sys-lines { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
 #sys-lines path { fill: none; stroke: #C6D2E1; stroke-width: 1; opacity: 0.55; stroke-linecap: round; transition: opacity 0.3s, stroke-width 0.3s, stroke 0.3s; }
@@ -56,8 +56,11 @@
 .sys-pick[aria-pressed="true"] i, .sys-pick.paired i { background: var(--k); color: #fff; }
 .sys-pick[aria-pressed="true"] i { box-shadow: 0 0 0 5px #fff, 0 0 0 7px var(--k); }
 .sys-pick.dim, .sys-pick.unlinked { color: #626B78; }
-.sys-caption { max-width: 34rem; min-height: 4.3rem; margin: 0.9rem auto 0; text-align: center; font-size: 0.9375rem; line-height: 1.5; color: var(--gray); }
-.sys-dash { margin: 0.75rem auto 0; max-width: none; text-align: center; font-size: 0.875rem; color: #5B636F; }
+/* Two lines of room. A third line uses the empty space at the top of the map, so the map never moves. */
+.sys-caption { max-width: none; height: 3.2rem; text-wrap: balance; margin: 0.3rem auto 0.9rem; text-align: center; font-size: 1.125rem; line-height: 1.4; color: var(--ink-strong); }
+.sys-caption span { display: block; font-size: 1rem; }
+.sys-caption strong { color: var(--k, var(--blue-deep)); font-weight: 700; }
+.sys-dash { margin: 0.4rem auto 0; max-width: none; text-align: center; font-size: 0.875rem; color: #5B636F; }
 .sys-dash svg { display: inline-block; vertical-align: middle; margin-right: 0.6rem; }
 .sys-dash path { stroke: currentColor; stroke-width: 2; stroke-dasharray: 5 5; }
 
@@ -135,7 +138,7 @@
   .sys-map li { position: static; width: auto; height: auto; }
   .sys-map li .sys-pick { position: static; transform: none; flex-direction: row; width: 100%; text-align: left; }
   .sys-map li .sys-pick span { width: auto; max-width: none; }
-  .sys-caption { min-height: 0; margin-top: 1.5rem; text-align: left; }
+  .sys-caption { height: auto; margin-bottom: 1rem; text-align: left; }
   .sys-topic { grid-template-columns: 7.5rem minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { #sys-lines path, .sys-pick i, .sys-mark { transition: none; } }
