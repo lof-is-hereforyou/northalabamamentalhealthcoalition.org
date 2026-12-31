@@ -31,9 +31,10 @@
 #sys-lines .strong { stroke-width: 3; opacity: 1; }
 #sys-lines .off { opacity: 0.12; }
 #sys-lines .national { stroke-dasharray: 5 5; }
-/* The seven-dot symbol (assets/img/systems-mark.svg) sits in the middle until a system is selected. Clicks pass through it. */
-.sys-mark { position: absolute; left: 50%; top: 51.1%; width: 19%; height: auto; aspect-ratio: 1; padding: 0.9rem; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(27, 31, 36, 0.05), 0 2px 5px rgba(27, 31, 36, 0.08), 0 14px 34px rgba(29, 79, 145, 0.24); transform: translate(-50%, -50%); transition: opacity 0.3s, transform 0.3s; pointer-events: none; }
-.sys-map.chosen .sys-mark { opacity: 0; transform: translate(-50%, -50%) scale(0.92); }
+/* The circle of seven people (assets/img/systems-mark.svg, which holds its own glow) sits in the middle until a system is selected. The lines fade out behind it. */
+.sys-mark { position: absolute; left: 50%; top: 51.1%; width: 23%; height: auto; aspect-ratio: 1; transform: translate(-50%, -50%); transition: opacity 0.3s; }
+.sys-map.chosen .sys-mark { opacity: 0; pointer-events: none; }
+.sys-map:not(.chosen) #sys-lines { -webkit-mask-image: radial-gradient(circle at 50% 51.1%, transparent 13%, #000 30%); mask-image: radial-gradient(circle at 50% 51.1%, transparent 13%, #000 30%); }
 .sys-icon { flex: none; display: block; width: 1.3rem; height: 1.3rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 /* Each button is a round icon that sits on the ring, with its name beside it. */
 .sys-map li { position: absolute; left: var(--x); top: var(--y); width: 0; height: 0; max-width: none; }
