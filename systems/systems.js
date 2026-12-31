@@ -9,7 +9,8 @@
   var PAGE = 8;
   var $ = function (id) { return document.getElementById(id); };
   var tiles = [].slice.call(document.querySelectorAll('.sys-tile'));
-  var names = {}, about = {}, pages = {}, items = [], chosen = '', shown = PAGE;
+  var names = {}, about = {}, pages = {}, items = [], chosen = '', shown = PAGE, allPolicies = false;
+  var rows = [].slice.call(document.querySelectorAll('#policy-list > li'));
   tiles.forEach(function (t) { names[t.dataset.id] = t.querySelector('strong').textContent; about[t.dataset.id] = t.querySelector('span').textContent; pages[t.dataset.id] = t.parentNode.querySelector('.sys-open').getAttribute('href'); });
 
   function add(parent, tag, text, cls) {
@@ -27,18 +28,19 @@
     var box = $('sys-panel');
     box.textContent = '';
     if (!chosen) {
-      add(box, 'p', 'Select a box. Each connected box will then show how the two affect each other, and the policy updates below will be filtered to match.');
+      add(box, 'p', 'Select a box. Each connected box will then show how the two affect each other, and both policy lists below will be filtered to match.');
       return;
     }
     var count = Object.keys(near).length;
     add(box, 'h3', names[chosen] + ': ' + count + ' direct connections');
     add(box, 'p', 'Each outlined box states its connection to ' + names[chosen].charAt(0).toLowerCase() + names[chosen].slice(1) + '.' + (count < tiles.length - 1 ? ' A box without an outline has no direct connection documented here. That does not mean the two are unrelated.' : ''));
     if (Object.keys(near).some(function (k) { return near[k].slice(-1) === '*'; })) add(box, 'p', '* Based on research conducted outside Alabama. No local data were found.', 'feed-note');
-    var p = add(box, 'p'), o = add(p, 'a', 'Open the page');
-    o.href = pages[chosen];
+    var p = add(box, 'p');
+    add(p, 'a', 'Open the page').href = pages[chosen];
     p.appendChild(document.createTextNode(', '));
-    var a = add(p, 'a', 'view policy updates in this area');
-    a.href = '#changing';
+    add(p, 'a', 'view policy in effect').href = '#in-effect';
+    p.appendChild(document.createTextNode(', '));
+    add(p, 'a', 'view policy updates').href = '#changing';
     p.appendChild(document.createTextNode(' or '));
     var b = add(p, 'button', 'clear selection', 'impact-more');
     b.type = 'button';
@@ -58,9 +60,23 @@
       t.classList.toggle('unlinked', !!id && me !== id && !near[me]);
       span.textContent = !id || me === id ? about[me] : near[me] || 'No direct connection documented.';
     });
-    $('feed-part').value = id;
+    $('feed-part').value = $('policy-part').value = id;
+    allPolicies = false;
+    policies();
     panel(near);
     list();
+  }
+
+  // The policy list is plain HTML in the page; this only hides the rows that do not match.
+  function policies() {
+    var level = $('policy-level').value, kind = $('policy-kind').value, n = 0;
+    rows.forEach(function (r) {
+      var hit = (!chosen || chosen === 'none' || r.dataset.systems.split(' ').indexOf(chosen) >= 0) && (!level || r.dataset.level === level) && (!kind || r.dataset.kind === kind);
+      if (hit) n++;
+      r.hidden = !hit || (!allPolicies && n > PAGE);
+    });
+    $('policy-count').textContent = n ? 'Showing ' + (allPolicies ? n : Math.min(PAGE, n)) + ' of ' + n + (n === 1 ? ' policy.' : ' policies.') : 'No policies match this selection.';
+    $('policy-more').hidden = allPolicies || n <= PAGE;
   }
 
   function list() {
@@ -101,11 +117,20 @@
     choose(chosen === t.dataset.id ? '' : t.dataset.id);
     window.scrollBy(0, t.getBoundingClientRect().top - top); // the text above changes length; keep the box in place
   }); });
-  tiles.forEach(function (t) { var o = add($('feed-part'), 'option', names[t.dataset.id]); o.value = t.dataset.id; });
+  tiles.forEach(function (t) { ['feed-part', 'policy-part'].forEach(function (s) { add($(s), 'option', names[t.dataset.id]).value = t.dataset.id; }); });
   add($('feed-part'), 'option', 'Not yet classified').value = 'none';
   Object.keys(TYPES).forEach(function (k) { add($('feed-type'), 'option', TYPES[k]).value = k; });
   $('feed-part').addEventListener('change', function () {
     if (this.value === 'none') { choose(''); chosen = 'none'; this.value = 'none'; list(); } else choose(this.value);
+  });
+  $('policy-part').addEventListener('change', function () { choose(this.value); });
+  ['policy-level', 'policy-kind'].forEach(function (s) { $(s).addEventListener('change', function () { allPolicies = false; policies(); }); });
+  $('policy-more').addEventListener('click', function () {
+    var next, was = rows.filter(function (r) { return !r.hidden; });
+    allPolicies = true;
+    policies();
+    next = rows.filter(function (r) { return !r.hidden && was.indexOf(r) < 0; })[0];
+    if (next) next.querySelector('a').focus();
   });
   $('feed-type').addEventListener('change', function () { shown = PAGE; list(); });
   $('feed-more').addEventListener('click', function () {
@@ -113,7 +138,12 @@
     var next = $('feed-list').children[n];
     if (next) next.querySelector('a').focus();
   });
-  panel();
+  $('policy-tools').hidden = false;
+  var asked = (/[?&]system=([a-z-]+)/.exec(location.search) || [])[1]; // system pages link here with their own system chosen
+  if (names[asked]) {
+    choose(asked);
+    if (location.hash) { var target = $(location.hash.slice(1)); if (target) target.scrollIntoView({ behavior: 'instant' }); }
+  } else { panel(); policies(); }
   if (window.POLICY_FEED) start(window.POLICY_FEED);
   else fetch(FEED).then(function (r) { if (!r.ok) throw new Error(); return r.json(); }).then(start).catch(function () {
     $('feed-checked').textContent = 'The list could not be loaded just now. Please try again later.';

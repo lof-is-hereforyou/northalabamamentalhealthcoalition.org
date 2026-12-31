@@ -35,6 +35,9 @@
 .feed-bar select:focus-visible { outline: 3px solid var(--blue); outline-offset: 1px; }
 .feed-list { list-style: none; margin: 0; padding: 0; }
 .feed-list li { max-width: none; display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 0.25rem 1.25rem; padding: 1rem 0; border-top: 1px solid var(--rule); }
+.feed-bar.three { grid-template-columns: repeat(3, minmax(0, 20rem)); }
+.feed-list li[hidden], .feed-bar[hidden] { display: none; }
+.feed-list .policy-since { color: var(--gray); margin: 0; padding-top: 0.1rem; }
 .feed-list time { color: var(--gray); font-size: 0.9375rem; padding-top: 0.1rem; }
 .feed-list a { font-weight: 600; overflow-wrap: anywhere; }
 .feed-list p { margin: 0.25rem 0 0; font-size: 0.9375rem; max-width: none; }
@@ -44,7 +47,7 @@
 .sys-reports { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem 2.5rem; }
 @media (max-width: 60rem) { .sys-tiles, .sys-tiles.five { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 40rem) {
-  .sys-tiles, .sys-tiles.five, .sys-asks, .feed-bar, .sys-reports { grid-template-columns: minmax(0, 1fr); }
+  .sys-tiles, .sys-tiles.five, .sys-asks, .feed-bar, .feed-bar.three, .sys-reports { grid-template-columns: minmax(0, 1fr); }
   .sys-tiles { gap: 0.5rem; }
   .sys-tile { padding: 0.8rem 1rem; }
   .feed-list li { grid-template-columns: minmax(0, 1fr); }
