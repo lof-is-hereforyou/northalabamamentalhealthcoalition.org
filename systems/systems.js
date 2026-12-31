@@ -3,15 +3,19 @@
 (function () {
   'use strict';
   var FEED = 'https://lof-is-hereforyou.github.io/policy-watch/policy-feed.json';
-  // Each connection is one sentence that reads the same from either side; an asterisk marks one based on outside studies.
+  // Each connection: two system ids, one sentence that reads the same from either side, a longer explanation, and its sources.
+  // An asterisk marks one based on outside studies.
   var LINKS = JSON.parse(document.getElementById('sys-links').textContent);
   var TYPES = { bill: 'Bills', rule: 'Federal rules', notice: 'Notices and memos', 'funding notice': 'Funding notices', news: 'News reports' };
   var PAGE = 8;
   var $ = function (id) { return document.getElementById(id); };
-  var tiles = [].slice.call(document.querySelectorAll('.sys-tile'));
+  var tiles = [].slice.call(document.querySelectorAll('.sys-pick'));
   var names = {}, about = {}, pages = {}, items = [], chosen = '', shown = PAGE, allPolicies = false;
   var rows = [].slice.call(document.querySelectorAll('#policy-list > li'));
-  tiles.forEach(function (t) { names[t.dataset.id] = t.querySelector('strong').textContent; about[t.dataset.id] = t.querySelector('span').textContent; pages[t.dataset.id] = t.parentNode.querySelector('.sys-open').getAttribute('href'); });
+  tiles.forEach(function (t) {
+    var id = t.dataset.id, row = document.querySelector('#sys-all li[data-id="' + id + '"]');
+    names[id] = t.textContent; about[id] = row.querySelector('p').textContent; pages[id] = row.querySelector('a').getAttribute('href');
+  });
 
   function add(parent, tag, text, cls) {
     var e = document.createElement(tag);
@@ -24,41 +28,84 @@
     return new Date(s.length > 10 ? s : s + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   }
 
+  // The right side: every system until one is chosen, then that system and each of its connections.
   function panel(near) {
-    var box = $('sys-panel');
+    var box = $('sys-one');
     box.textContent = '';
-    if (!chosen) {
-      add(box, 'p', 'Select a box. Each connected box will then show how the two affect each other, and both policy lists below will be filtered to match.');
-      return;
-    }
-    var count = Object.keys(near).length;
-    add(box, 'h3', names[chosen] + ': ' + count + ' direct connections');
-    add(box, 'p', 'Each outlined box states its connection to ' + names[chosen].charAt(0).toLowerCase() + names[chosen].slice(1) + '.' + (count < tiles.length - 1 ? ' A box without an outline has no direct connection documented here. That does not mean the two are unrelated.' : ''));
-    if (Object.keys(near).some(function (k) { return near[k].slice(-1) === '*'; })) add(box, 'p', '* Based on research conducted outside Alabama. No local data were found.', 'feed-note');
-    var p = add(box, 'p');
-    add(p, 'a', 'Open the page').href = pages[chosen];
-    p.appendChild(document.createTextNode(', '));
-    add(p, 'a', 'view policy in effect').href = '#in-effect';
-    p.appendChild(document.createTextNode(', '));
-    add(p, 'a', 'view policy updates').href = '#changing';
-    p.appendChild(document.createTextNode(' or '));
-    var b = add(p, 'button', 'clear selection', 'impact-more');
-    b.type = 'button';
-    b.style.margin = '0';
-    b.addEventListener('click', function () { var t = chosen; choose(''); tiles.filter(function (x) { return x.dataset.id === t; })[0].focus(); });
+    box.hidden = !chosen;
+    $('sys-all').hidden = !!chosen;
+    if (!chosen) return;
+    var ids = tiles.map(function (t) { return t.dataset.id; }), linked = ids.filter(function (k) { return near[k]; });
+    var head = add(box, 'div', '', 'sys-head');
+    var h = add(head, 'h3', names[chosen]);
+    h.id = 'sys-name';
+    h.tabIndex = -1;
+    var back = add(head, 'button', 'Show all systems', 'sys-clear');
+    back.type = 'button';
+    back.addEventListener('click', function () { var was = chosen; choose(''); toTop($('parts')); pick(was).focus({ preventScroll: true }); });
+    add(box, 'p', about[chosen]);
+    var p = add(box, 'p', '', 'sys-links');
+    add(p, 'a', 'Open the full page').href = pages[chosen];
+    add(p, 'a', 'Policy in effect').href = '#in-effect';
+    add(p, 'a', 'Policy updates').href = '#changing';
+    var bar = add(box, 'div', '', 'sys-count');
+    add(bar, 'h4', linked.length + ' direct connections');
+    var all = add(bar, 'button', 'Expand all', 'sys-clear');
+    all.type = 'button';
+    var ul = add(box, 'ul', '', 'sys-links-list'), opens = [];
+    function label() { all.textContent = opens.every(function (o) { return o.isOpen(); }) ? 'Collapse all' : 'Expand all'; }
+    linked.forEach(function (k) {
+      var l = near[k], li = add(ul, 'li'), b = add(li, 'button', '', 'sys-row'), d = add(li, 'div', '', 'sys-more');
+      b.type = 'button';
+      add(b, 'strong', names[k]);
+      add(b, 'span', l[2]);
+      d.id = 'more-' + k;
+      b.setAttribute('aria-controls', d.id);
+      add(d, 'p', l[3]);
+      var src = add(d, 'p', l[4].length > 1 ? 'Sources: ' : 'Source: ', 'feed-note');
+      l[4].forEach(function (s, i) {
+        if (i) src.appendChild(document.createTextNode('; '));
+        var a = add(src, 'a', s[0]);
+        a.href = s[1]; a.target = '_blank'; a.rel = 'noopener';
+      });
+      var go = add(add(d, 'p'), 'button', 'Show all connections for ' + names[k], 'sys-jump');
+      go.type = 'button';
+      go.addEventListener('click', function () { choose(k); show(true); });
+      function set(open) { b.setAttribute('aria-expanded', String(open)); d.hidden = !open; }
+      set(false);
+      opens.push({ set: set, isOpen: function () { return !d.hidden; } });
+      b.addEventListener('click', function () { set(d.hidden); label(); });
+    });
+    all.addEventListener('click', function () {
+      var open = all.textContent === 'Expand all';
+      opens.forEach(function (o) { o.set(open); });
+      label();
+    });
+    var none = ids.filter(function (k) { return k !== chosen && !near[k]; }).map(function (k) { return names[k]; });
+    if (none.length) add(box, 'p', 'No direct connection is documented here for: ' + none.join('; ') + '. That does not mean they are unrelated.', 'feed-note');
+    if (linked.some(function (k) { return near[k][2].slice(-1) === '*'; })) add(box, 'p', '* Based on national or out-of-state research. No local data were found.', 'feed-note');
+  }
+
+  function pick(id) { return tiles.filter(function (t) { return t.dataset.id === id; })[0]; }
+  function headerHeight() { return document.querySelector('.site-header').offsetHeight; }
+  function toTop(e) { window.scrollBy({ top: e.getBoundingClientRect().top - headerHeight() - 16, behavior: 'instant' }); }
+  // Bring the chosen system's name into view when it is not: below the map on a phone, or scrolled past on a larger screen.
+  function show(focus) {
+    var h = $('sys-name'), top = $('sys-detail').getBoundingClientRect().top;
+    if (top < headerHeight() || top > window.innerHeight * 0.6) toTop($('sys-detail'));
+    if (focus) h.focus({ preventScroll: true });
   }
 
   function choose(id) {
     chosen = id;
     shown = PAGE;
     var near = {};
-    LINKS.forEach(function (l) { if (l[0] === id) near[l[1]] = l[2]; if (l[1] === id) near[l[0]] = l[2]; });
+    LINKS.forEach(function (l) { if (l[0] === id) near[l[1]] = l; if (l[1] === id) near[l[0]] = l; });
     tiles.forEach(function (t) {
-      var me = t.dataset.id, span = t.querySelector('span');
+      var me = t.dataset.id;
       t.setAttribute('aria-pressed', String(me === id));
       t.classList.toggle('linked', !!near[me]);
       t.classList.toggle('unlinked', !!id && me !== id && !near[me]);
-      span.textContent = !id || me === id ? about[me] : near[me] || 'No direct connection documented.';
     });
     $('feed-part').value = $('policy-part').value = id;
     allPolicies = false;
@@ -113,10 +160,12 @@
   }
 
   tiles.forEach(function (t) { t.addEventListener('click', function () {
-    var top = t.getBoundingClientRect().top;
-    choose(chosen === t.dataset.id ? '' : t.dataset.id);
-    window.scrollBy(0, t.getBoundingClientRect().top - top); // the text above changes length; keep the box in place
+    if (chosen === t.dataset.id) return choose('');
+    choose(t.dataset.id);
+    show(true);
   }); });
+  $('sys-map').hidden = false;
+  document.querySelector('#parts .js-only').hidden = false;
   tiles.forEach(function (t) { ['feed-part', 'policy-part'].forEach(function (s) { add($(s), 'option', names[t.dataset.id]).value = t.dataset.id; }); });
   add($('feed-part'), 'option', 'Not yet classified').value = 'none';
   Object.keys(TYPES).forEach(function (k) { add($('feed-type'), 'option', TYPES[k]).value = k; });
