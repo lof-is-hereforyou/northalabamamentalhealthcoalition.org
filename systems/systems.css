@@ -100,6 +100,7 @@
 .sys-row { display: flex; align-items: flex-start; gap: 0.8rem; width: 100%; padding: 0.75rem 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 0.9375rem; line-height: 1.4; text-align: left; cursor: pointer; }
 .sys-row > span { flex: 1; min-width: 0; }
 .sys-row strong { display: block; color: var(--ink-strong); font-weight: 600; }
+.sys-row small { display: block; margin-top: 0.2rem; font-size: 0.875rem; color: #5B636F; }
 .sys-row .sys-icon { margin-top: 0.05rem; color: var(--k); }
 .sys-row::after { content: ""; flex: none; width: 0.5rem; height: 0.5rem; margin: 0.35rem 0.25rem 0 0; border-right: 1.5px solid var(--gray); border-bottom: 1.5px solid var(--gray); transform: rotate(45deg); }
 .sys-row[aria-expanded="true"]::after { margin-top: 0.6rem; transform: rotate(-135deg); }

@@ -5,6 +5,7 @@
   var FEED = 'https://lof-is-hereforyou.github.io/policy-watch/policy-feed.json';
   // Each connection: two system ids, one sentence that reads the same from either side, a longer explanation, its sources,
   // and sometimes a key figure. An asterisk at the end of the sentence marks one based on national or out-of-state studies.
+  // Visitors never see the asterisk: the map draws a dashed line and the list adds a short note.
   var LINKS = JSON.parse(document.getElementById('sys-links').textContent);
   var FIGURES = JSON.parse(document.getElementById('sys-figures').textContent);
   var TYPES = { bill: 'Bills', rule: 'Federal rules', notice: 'Notices and memos', 'funding notice': 'Funding notices', news: 'News reports' };
@@ -35,6 +36,7 @@
   function pick(id) { return tiles.filter(function (t) { return t.dataset.id === id; })[0]; }
   function group(id) { return GROUPS.filter(function (g) { return pick(id).classList.contains(g[0]); })[0][0]; }
   function national(l) { return l[2].slice(-1) === '*'; }
+  function sentence(l) { return l[2].replace(/\*$/, ''); }
   function button(parent, text, cls, act) {
     var b = add(parent, 'button', text, cls);
     b.type = 'button';
@@ -78,7 +80,7 @@
     });
     var to = over && over !== chosen ? over : second, text;
     if (!chosen) text = over ? names[over] + ': ' + about[over] + '.' : 'Select a system to see how it connects to the others.';
-    else if (to) text = near[to] ? names[chosen] + ' and ' + names[to] + ': ' + near[to][2] : 'No direct connection is documented here between ' + names[chosen] + ' and ' + names[to] + '.';
+    else if (to) text = near[to] ? names[chosen] + ' and ' + names[to] + ': ' + sentence(near[to]) : 'No direct connection is documented here between ' + names[chosen] + ' and ' + names[to] + '.';
     else text = names[chosen] + ' is selected. Select another to see how the two connect, or click an empty area to clear.';
     $('sys-caption').textContent = text;
   }
@@ -146,7 +148,6 @@
     box.style.setProperty('--head', head.offsetHeight + 'px'); // the tabs stay just below the name
     var none = ids.filter(function (k) { return k !== chosen && !near[k]; }).map(function (k) { return names[k]; });
     if (none.length) add(box, 'p', 'No direct connection is documented here for: ' + none.join('; ') + '. That does not mean they are unrelated.', 'feed-note');
-    if (linked.some(function (k) { return national(near[k]); })) add(box, 'p', '* Based on national or out-of-state research. No local data were found. These are dashed lines on the map.', 'feed-note');
   }
 
   // Opening one connection closes another. Hold the row that was clicked where it is.
@@ -165,7 +166,8 @@
     var words = add(b, 'span');
     add(words, 'strong', names[k]);
     words.appendChild(document.createTextNode(' '));
-    add(words, 'span', l[2]);
+    add(words, 'span', sentence(l));
+    if (national(l)) add(words, 'small', ' National or out-of-state research. No local data found.');
     d.id = 'more-' + k;
     b.id = 'row-' + k;
     b.setAttribute('aria-controls', d.id);
