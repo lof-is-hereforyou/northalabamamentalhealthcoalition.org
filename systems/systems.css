@@ -56,8 +56,8 @@
 .sys-pick[aria-pressed="true"] i, .sys-pick.paired i { background: var(--k); color: #fff; }
 .sys-pick[aria-pressed="true"] i { box-shadow: 0 0 0 5px #fff, 0 0 0 7px var(--k); }
 .sys-pick.dim, .sys-pick.unlinked { color: #626B78; }
-.sys-caption { max-width: 34rem; min-height: 4.3rem; margin: 1rem auto 0; text-align: center; font-size: 0.9375rem; line-height: 1.5; color: var(--gray); }
-.sys-dash { margin: 0.5rem auto 0; max-width: none; text-align: center; font-size: 0.875rem; color: #5B636F; }
+.sys-caption { max-width: 34rem; min-height: 4.3rem; margin: 0.9rem auto 0; text-align: center; font-size: 0.9375rem; line-height: 1.5; color: var(--gray); }
+.sys-dash { margin: 0.75rem auto 0; max-width: none; text-align: center; font-size: 0.875rem; color: #5B636F; }
 .sys-dash svg { display: inline-block; vertical-align: middle; margin-right: 0.6rem; }
 .sys-dash path { stroke: currentColor; stroke-width: 2; stroke-dasharray: 5 5; }
 
