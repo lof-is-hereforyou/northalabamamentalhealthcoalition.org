@@ -96,8 +96,8 @@ def sections(p):
 
 
 def labels_in(page):
-    """The system names and their ids, read from the page itself."""
-    return {html.unescape(n): i for i, n in re.findall(r'<button class="sys-pick"[^>]*data-id="([^"]+)">([^<]+)</button>', page)}
+    """The system names and their ids, read from the list of all systems on the page."""
+    return {html.unescape(n): i for i, n in re.findall(r'<li data-id="([^"]+)"><a [^>]*>([^<]+)</a>', page)}
 
 
 def load(folder=FOLDER):
