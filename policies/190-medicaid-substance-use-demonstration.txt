@@ -1,0 +1,11 @@
+Name: Medicaid substance use demonstration
+Level: Federal
+Type: Medicaid approval
+Starts: 2027-01-01
+Ends: 2031-12-31
+Link: https://www.medicaid.gov/medicaid/section-1115-demonstrations/downloads/al-sud-demo-apprvl-lttr-12212026.pdf
+Systems: Financing and coverage; Treatment services
+Last checked: 2026-12-30
+On the page: yes
+
+Lets Medicaid pay for short residential and inpatient substance use treatment in larger facilities, once the state's plan is approved. It also creates a pilot for some uninsured adults in nine counties, including Madison and Cullman. It ends December 31, 2031.

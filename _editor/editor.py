@@ -62,6 +62,8 @@ def digits(s):
 
 
 def region_of(stack):
+    if any("data-built" in el["attrs"] for el in stack):
+        return None  # written from other files when the site is published (see policies/README.md)
     for el in stack:
         cls = el["attrs"].get("class", "").split()
         if el["name"] == "aside" and "crisis" in cls:

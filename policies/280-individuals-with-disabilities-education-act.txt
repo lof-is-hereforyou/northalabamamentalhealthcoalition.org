@@ -1,0 +1,10 @@
+Name: Individuals with Disabilities Education Act (IDEA)
+Level: Federal
+Type: Law
+In effect since: 1975
+Link: https://sites.ed.gov/idea/about-idea/
+Systems: Prevention and early intervention; Schools and child welfare
+Last checked: 2026-12-30
+On the page: yes
+
+Requires a free appropriate public education for eligible children with disabilities, which can include an emotional disability.

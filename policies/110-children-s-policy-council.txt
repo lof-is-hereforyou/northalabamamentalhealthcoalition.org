@@ -1,0 +1,11 @@
+Name: Children's Policy Council
+Level: State
+Type: Law
+In effect since: 1990
+Link: https://law.justia.com/codes/alabama/title-26/chapter-24/article-3/section-26-24-30/
+Code sections: 26-24-30
+Systems: Policy and governance; Schools and child welfare
+Last checked: 2026-12-30
+On the page: yes
+
+Creates a state council of agencies, elected officials and children's organizations. It makes recommendations to the Governor and the Legislature each year. Code of Alabama §26-24-30.

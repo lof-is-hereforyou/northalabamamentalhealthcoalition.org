@@ -1,0 +1,10 @@
+Name: 2025 budget law (Public Law 119-21)
+Level: Federal
+Type: Law
+In effect since: July 4, 2025
+Link: https://www.kff.org/medicaid/health-provisions-in-the-2025-federal-budget-reconciliation-law/
+Systems: Policy and governance; Financing and coverage; Housing, transportation and basic needs
+Last checked: 2026-12-30
+On the page: yes
+
+Bars new or higher provider taxes, which states use to help fund Medicaid, and tightens SNAP work rules. Its Medicaid work requirement applies to expansion coverage, which Alabama has not adopted. Some parts start in later years.

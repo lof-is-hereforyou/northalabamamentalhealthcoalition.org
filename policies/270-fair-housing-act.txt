@@ -1,0 +1,10 @@
+Name: Fair Housing Act
+Level: Federal
+Type: Law
+In effect since: Disability added 1988
+Link: https://www.justice.gov/crt/about/hce/jointstatement_ra.php
+Systems: Community supports and recovery; Housing, transportation and basic needs
+Last checked: 2026-12-30
+On the page: yes
+
+Requires housing providers to make reasonable accommodations for people with disabilities, including mental illness. People in recovery are covered. Current illegal drug use is not.

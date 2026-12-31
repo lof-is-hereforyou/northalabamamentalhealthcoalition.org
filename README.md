@@ -33,7 +33,8 @@ Branches: `staging` = work in progress, `main` = live. Pages source is
 | `stay-informed/` | Meeting details, the minutes list (one `<li>` per meeting) and meeting materials |
 | `stay-informed/search/` | Minutes search (`explorer.js` draws it, `search-engine.js` ranks results, `synonyms.json` lists related words, text in `minutes.json`; `meaning.js` + `meaning/` are the optional "Search by meaning" AI model, index rebuilt with `node _editor/tools/build_meaning.mjs stay-informed/search`) |
 | `resources/` | Crisis lines, partner logos, resource materials |
-| `systems/` | The Mental Health Systems of Care: an overview and one page per system. The policy list loads from the public `policy-watch` feed |
+| `systems/` | The Mental Health Systems of Care: an overview and one page per system. Policy updates load from the public `policy-watch` feed; Policy in effect is written in from `policies/` when the site is published |
+| `policies/` | The Policy in effect list, one text file per entry, and its weekly check. Instructions in `policies/README.md`. Not published |
 | `calendar/` | Google Calendar embed (calendars live in the coalition's Google account) |
 | `get-involved/` | Meeting details, video, survey link, contact |
 | `gap-survey/` | Gap Identification Survey (Google Form embed) |

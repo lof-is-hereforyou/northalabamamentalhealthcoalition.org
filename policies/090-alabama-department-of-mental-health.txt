@@ -1,0 +1,11 @@
+Name: Alabama Department of Mental Health
+Level: State
+Type: Law
+In effect since: 1965
+Link: https://law.justia.com/codes/alabama/title-22/title-2/chapter-50/article-1/section-22-50-2/
+Code sections: 22-50-2
+Systems: Policy and governance
+Last checked: 2026-12-30
+On the page: yes
+
+Creates the state department responsible for mental health services. Code of Alabama §22-50-2.

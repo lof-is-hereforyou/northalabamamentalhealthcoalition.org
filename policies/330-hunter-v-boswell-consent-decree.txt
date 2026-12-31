@@ -1,0 +1,11 @@
+Name: Hunter v. Boswell consent decree
+Level: Federal
+Type: Court order
+In effect since: January 25, 2018
+Ends: 2027-01-31
+Link: https://clearinghouse.net/case/18304/
+Systems: Crisis and acute care; Courts, police and jails
+Last checked: 2026-12-30
+On the page: yes
+
+Requires the state to provide court-ordered mental health evaluation and treatment within 45 days to people held in jail. Its current end date is January 31, 2027.

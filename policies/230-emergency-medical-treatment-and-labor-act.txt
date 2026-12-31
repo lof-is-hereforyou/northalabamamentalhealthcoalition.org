@@ -1,0 +1,10 @@
+Name: Emergency Medical Treatment and Labor Act (EMTALA)
+Level: Federal
+Type: Law
+In effect since: 1986
+Link: https://www.cms.gov/Priorities/your-patient-rights/emergency-room-rights
+Systems: Crisis and acute care; Physical health care
+Last checked: 2026-12-30
+On the page: yes
+
+Requires hospital emergency departments that take Medicare to screen anyone who asks for care, and to stabilize or transfer a person with an emergency, whether or not the person can pay.

@@ -1,0 +1,10 @@
+Name: Olmstead v. L.C.
+Level: Federal
+Type: Court decision
+In effect since: 1999
+Link: https://www.ada.gov/resources/olmstead-mandate-statement
+Systems: Policy and governance; Treatment services; Community supports and recovery; Housing, transportation and basic needs
+Last checked: 2026-12-30
+On the page: yes
+
+Public agencies must offer services in the community, not only in institutions, when that is appropriate, the person does not object, and it can reasonably be done. The decision interprets the Americans with Disabilities Act.

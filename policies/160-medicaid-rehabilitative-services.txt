@@ -1,0 +1,10 @@
+Name: Medicaid rehabilitative services
+Level: State
+Type: Rule
+In effect since: Amended November 14, 2019
+Link: https://admincode.alaleg.gov/api/chapter/560-X-47
+Systems: Financing and coverage; Treatment services; Community supports and recovery
+Last checked: 2026-12-30
+On the page: yes
+
+States which certified organizations Medicaid can pay for community mental health and substance use services. Administrative Code 560-X-47.

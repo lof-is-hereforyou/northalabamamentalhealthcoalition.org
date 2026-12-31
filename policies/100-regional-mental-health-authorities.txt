@@ -1,0 +1,11 @@
+Name: Regional mental health authorities (310 boards)
+Level: State
+Type: Law
+In effect since: 1967
+Link: https://law.justia.com/codes/alabama/title-22/title-2/chapter-51/section-22-51-2/
+Code sections: 22-51-*
+Systems: Policy and governance; Treatment services
+Last checked: 2026-12-30
+On the page: yes
+
+Lets residents form public corporations that contract with the state to run mental health facilities and programs in their area. Code of Alabama, Title 22, Chapter 51.

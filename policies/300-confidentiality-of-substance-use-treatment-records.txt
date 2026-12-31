@@ -1,0 +1,10 @@
+Name: Confidentiality of substance use treatment records (42 CFR Part 2)
+Level: Federal
+Type: Rule
+In effect since: Updated 2024
+Link: https://www.hhs.gov/hipaa/for-professionals/regulatory-initiatives/fact-sheet-42-cfr-part-2-final-rule/index.html
+Systems: Data, evaluation and quality; Treatment services; Courts, police and jails; Physical health care
+Last checked: 2026-12-30
+On the page: yes
+
+Limits when a person's substance use treatment records can be shared. Programs had to follow the 2024 changes by February 16, 2026.

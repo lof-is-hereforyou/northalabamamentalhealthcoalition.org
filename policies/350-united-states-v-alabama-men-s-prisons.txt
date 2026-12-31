@@ -1,0 +1,10 @@
+Name: United States v. Alabama, men's prisons
+Level: Federal
+Type: Court order
+Starts: 2027-01-01
+Link: https://www.apr.org/news/2026-12-10/alabamas-prison-system-faces-deadline-on-court-approved-deal-with-doj
+Systems: Workforce; Data, evaluation and quality; Courts, police and jails
+Last checked: 2026-12-30
+On the page: yes
+
+A consent decree on conditions in state prisons for men. It covers staffing, safety checks and records of assaults, with progress reports every four months.

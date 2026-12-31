@@ -1,0 +1,10 @@
+Name: State mental health planning councils
+Level: Federal
+Type: Law
+In effect since: 1992
+Link: https://www.law.cornell.edu/uscode/text/42/300x-3
+Systems: Policy and governance; Financing and coverage; Data, evaluation and quality; Family, friends and community
+Last checked: 2026-12-30
+On the page: yes
+
+Requires states that receive the federal mental health block grant to have a council that reviews the state plan. At least half of its members must be people who are not state employees or providers.

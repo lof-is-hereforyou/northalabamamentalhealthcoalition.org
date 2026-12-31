@@ -1,0 +1,11 @@
+Name: Civil commitment law
+Level: State
+Type: Law
+In effect since: Amended 2024
+Link: https://law.justia.com/codes/alabama/title-22/title-2/chapter-52/article-1/
+Code sections: 22-52-*
+Systems: Policy and governance; Treatment services; Crisis and acute care; Courts, police and jails; Family, friends and community
+Last checked: 2026-12-30
+On the page: yes
+
+Lets any person petition the probate court to order mental health treatment for someone else. The court needs clear and convincing evidence, including a real and present threat of substantial harm. Code of Alabama, Title 22, Chapter 52.

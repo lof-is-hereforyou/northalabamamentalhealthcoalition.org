@@ -1,0 +1,11 @@
+Name: Police transport to mental health facilities
+Level: State
+Type: Law
+In effect since: Amended July 1, 2022
+Link: https://law.justia.com/codes/alabama/title-22/title-2/chapter-52/article-5/section-22-52-91/
+Code sections: 22-52-91
+Systems: Crisis and acute care; Courts, police and jails
+Last checked: 2026-12-30
+On the page: yes
+
+When a person appears to have a mental illness and to be a serious danger to themselves or others, officers must call a community mental health officer. If that officer agrees, they take the person directly to a designated mental health facility. Code of Alabama §22-52-91.

@@ -1,0 +1,10 @@
+Name: Family and Medical Leave Act
+Level: Federal
+Type: Law
+In effect since: 1993
+Link: https://www.dol.gov/agencies/whd/fact-sheets/28o-mental-health
+Systems: Family, friends and community
+Last checked: 2026-12-30
+On the page: yes
+
+Gives eligible workers up to 12 weeks of unpaid, job-protected leave for their own serious mental health condition, or to care for a spouse, child or parent who has one.

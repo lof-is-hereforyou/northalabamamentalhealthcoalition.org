@@ -1,0 +1,10 @@
+Name: Hospital community health needs assessments
+Level: Federal
+Type: Law
+In effect since: 2010
+Link: https://www.irs.gov/node/61871
+Systems: Data, evaluation and quality; Physical health care
+Last checked: 2026-12-30
+On the page: yes
+
+Requires nonprofit hospitals to assess local health needs every three years, with input from public health experts and underserved communities. Internal Revenue Code Section 501(r)(3).
