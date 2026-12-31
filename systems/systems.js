@@ -70,7 +70,7 @@
   });
   // over: the system under the pointer, or holding keyboard focus
   function draw(over) {
-    $('sys-map').classList.toggle('chosen', !!(chosen || over)); // the symbol makes room for the lines
+    $('sys-map').classList.toggle('chosen', !!chosen); // the symbol stays while someone points, and makes room for the lines on a click
     LINKS.forEach(function (l, i) {
       var other = l[0] === chosen ? l[1] : l[1] === chosen ? l[0] : '', cls = '';
       if (chosen) cls = !other ? 'off' : group(other) + ' on' + (other === (over || second) ? ' strong' : over || second ? ' soft' : '');
