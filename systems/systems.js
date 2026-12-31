@@ -221,6 +221,7 @@
       t.classList.remove('paired', 'dim');
       t.classList.toggle('unlinked', !!id && me !== id && !near[me]);
     });
+    $('sys-map').classList.toggle('chosen', !!id);
     draw();
     address();
     $('feed-part').value = $('policy-part').value = id;
