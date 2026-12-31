@@ -1,0 +1,43 @@
+# Makes the citations list again after each change to the systems pages. No AI. See source-check/README.md
+# The list is kept on its own branch, named citations, so it never mixes with work on the site.
+name: Citations list
+
+on:
+  push:
+    branches: [main]
+    paths: ["systems/*.html", "policies/*.txt", "source-check/titles.json", "source-check/tools/**", ".github/workflows/citations.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: citations
+  cancel-in-progress: true
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0 # the whole history, to say when each statement came and went
+      - name: Make the list
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch origin citations 2>/dev/null; then
+            git worktree add --detach /tmp/list origin/citations
+          else
+            git worktree add --detach --no-checkout /tmp/list
+            git -C /tmp/list checkout --orphan citations
+            git -C /tmp/list rm -rfq --cached .
+          fi
+          python3 source-check/tools/citations.py /tmp/list | tee -a "$GITHUB_STEP_SUMMARY"
+          cd /tmp/list
+          printf '%s\n' '# Citations list' '' 'Every statement on the systems pages with its source. Made by GitHub from the pages. Do not edit.' '' '- `citations.csv`: what the pages say now' '- `citations-history.csv`: every version since the first' '' 'How it works: `source-check/README.md` on the main branch.' > README.md
+          git add README.md citations.csv citations-history.csv
+          git diff --cached --quiet || git commit -q -m "Systems pages at $(git -C "$GITHUB_WORKSPACE" rev-parse --short HEAD)"
+          git push origin HEAD:refs/heads/citations

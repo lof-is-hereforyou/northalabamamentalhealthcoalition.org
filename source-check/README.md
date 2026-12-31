@@ -34,6 +34,20 @@ a best guess from when the last edition came out. To add a report, copy an entry
 
 New links on the pages need no setup. The check finds them by itself.
 
+## The citations list
+
+One list of every statement on the systems pages with its source. GitHub makes it again a minute or two after each change to the pages.
+
+- [`citations.csv`](https://github.com/lof-is-hereforyou/northalabamamentalhealthcoalition.org/blob/citations/citations.csv): what the
+  pages say now. A statement with two sources has two rows. `NO SOURCE LINKED` marks a statement with no link beside it.
+- [`citations-history.csv`](https://github.com/lof-is-hereforyou/northalabamamentalhealthcoalition.org/blob/citations/citations-history.csv):
+  the same, plus everything removed or reworded since the first version, with the dates.
+
+On either page, type in the search box above the table to filter it, or press the download button to open it in Excel or Google Sheets.
+Do not edit these files, because the next run replaces them. Change the page instead.
+
+`titles.json` gives the full title of a source. For a new source, add a line there. Without one the list shows only the short name.
+
 ## What it cannot do
 
 - It cannot tell whether a change matters, or whether a new number means the same as the old one.
@@ -57,6 +71,7 @@ Python 3.9 or newer, nothing to install (`pdftotext` lets it read PDFs). It uses
 ```bash
 python3 source-check/tools/source_check.py --list      # read the pages and yearly.txt; opens no sites
 python3 source-check/tools/source_check.py --dry-run   # the whole check, printed; saves nothing
+python3 source-check/tools/citations.py FOLDER         # make the citations list from the git history
 python3 -m unittest discover -s source-check/tools     # tests, no network
 ```
 

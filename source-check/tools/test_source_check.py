@@ -6,6 +6,7 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import citations  # noqa: E402
 import source_check as c  # noqa: E402
 
 A, B = "https://a.example/report-2025.pdf", "https://b.example/page"
@@ -92,6 +93,19 @@ class Yearly(unittest.TestCase):
         self.assertTrue(c.editions([early], said(), lambda u: {"file": "x"}, DAY)[0][0]["out"])
         self.assertFalse(c.editions([early], said(), nothing, DAY)[0])
         self.assertIn("no page links", c.editions([{**ENTRY, "Find": "zzz"}], said(), nothing, DAY)[1][0])
+
+
+class Citations(unittest.TestCase):
+    def test_statements_without_a_source_are_listed(self):
+        page = PAGE.replace("<ul id", "<div><h3>Clinics</h3><p>Two clinics charge little.</p><p>No waiting list was found.</p></div><ul id")
+        self.assertEqual([x["text"] for x in c.read_page("supports.html", page) if not x["url"]], ["Two clinics charge little."])
+
+    def test_history_says_when_words_came_and_went(self):
+        old, new = c.read_page("supports.html", PAGE), c.read_page("supports.html", PAGE.replace("259 people in 2025", "301 people in 2026"))
+        now, past = citations.history([("aaa", "2026-12-30", "1.0", old), ("bbb", "2027-02-01", "1.1", new)])
+        self.assertEqual([(r["Statement"], r["Since version"], r["Removed in version"]) for r in past], [("259 people in 2025.", "1.0 (aaa)", "1.1 (bbb)")])
+        self.assertIn(("301 people in 2026.", "1.1 (bbb)"), [(r["Statement"], r["Since version"]) for r in now])
+        self.assertEqual(len(now), 2)
 
 
 class Issue(unittest.TestCase):

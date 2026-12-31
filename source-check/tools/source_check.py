@@ -48,7 +48,7 @@ class Page(HTMLParser):
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
-        self.stack, self.found, self.heading, self.section = [], [], "", ""
+        self.stack, self.found, self.bare, self.heading, self.section = [], [], [], "", ""
 
     def handle_starttag(self, tag, attrs):
         if tag in self.VOID:
@@ -68,7 +68,7 @@ class Page(HTMLParser):
                 box["href"] = href
 
     def handle_data(self, data):
-        if any(b["tag"] in ("h2", "h3", "dt") for b in self.stack):
+        if any(b["tag"] in ("h2", "h3", "dt") for b in self.stack) and self.stack[-1]["tag"] != "small":
             self.heading += data
         if self.stack and not any(b["quiet"] for b in self.stack):
             self.stack[-1]["text"].append(data)
@@ -83,33 +83,56 @@ class Page(HTMLParser):
             if "href" in b:
                 b["links"].append((b["href"], " ".join("".join(b.get("label", [])).split())))
             words = " ".join("".join(b["text"]).split())
+            if b["hold"] and not b["links"] and words and not b.get("full") and not any(x["skip"] for x in [*self.stack, b]):
+                self.bare.append({"text": words, "place": " ".join(self.heading.split()), "id": self.section, "tag": b["tag"], "inside": [x["tag"] for x in self.stack]})
             if b["hold"] and b["links"] and (len(words) >= 25 or b["tag"] != "p"):
                 for href, label in b["links"]:
                     self.found.append({"url": href, "label": label, "text": words, "place": " ".join(self.heading.split()), "id": self.section})
-                b["links"] = []
+                b["links"], b["full"] = [], True
             if self.stack:
+                self.stack[-1]["full"] = self.stack[-1].get("full") or b.get("full") or (b["hold"] and bool(words))
                 self.stack[-1]["text"].append("".join(b["text"]) + " ")
                 self.stack[-1]["links"] += b["links"]
             if b["tag"] == tag:
                 return
 
 
+SECTIONS = {"Local services", "Access", "Continuity of care", "Who decides", "Dates ahead", "Connections to other systems", "Key figures"}  # introductions
+
+# Lines without a source that state no fact of their own.
+NO_CLAIM = re.compile(r"^(?:Who is involved|How to take part|Possible next step):|^(?:What is known: )?No (?!.*\. .*\. ).*\b(?:found|published)\b|\bNone was found|^Each entry shows|^For how to reach a service"
+                      r"|These are the barriers it affects most|^This is what can and cannot be seen|could not be opened during this review", re.I)
+
+
+def read_page(name, text):
+    """Every statement on one page, as {page, id, place, label, url, text}. Statements with no source beside them have an empty url."""
+    p = Page()
+    p.feed(text)
+    out = [{"page": name, **{k: x[k] for k in ("id", "place", "label", "url", "text")}} for x in p.found]
+    if name != "index.html":  # the overview explains the model; its facts are in the map and the policy list
+        sourced = [x["text"] for x in out]
+        for b in p.bare:
+            kind = b["id"] in ("figures", "local", "access", "moves", "decides", "dates", "affects") or b["place"] == "Summary"
+            if kind and b["place"] not in SECTIONS and not NO_CLAIM.search(b["text"]) and not any(b["text"] in s for s in sourced):
+                out.append({"page": name, "id": b["id"], "place": b["place"], "label": "", "url": "", "text": b["text"]})
+    m = re.search(r'id="sys-links">(.*?)</script>', text, re.S)
+    if m:
+        names = {i: n for n, i in policy_build.labels_in(text).items()}
+        for a, b, short, *rest in json.loads(m[1]):
+            more, sources = (rest + ["", []])[:2] if len(rest) >= 2 else ("", [])
+            for label, url in sources:
+                out.append({"page": name, "id": "", "place": f"Systems map: {names.get(a, a)} and {names.get(b, b)}", "label": label, "url": url,
+                            "text": f"{short.rstrip('*')} {more}"})
+    return out
+
+
 def statements(folder=ROOT / "systems"):
-    """{address: [{page, id, place, label, text}]} for every source on the systems pages."""
+    """{address: [statements]} for every source on the systems pages."""
     out = {}
     for f in sorted(folder.glob("*.html")):
-        text = f.read_text(encoding="utf-8")
-        p = Page()
-        p.feed(text)
-        for x in p.found:
-            out.setdefault(x["url"], []).append({"page": f.name, **{k: x[k] for k in ("id", "place", "label", "text")}})
-        m = re.search(r'id="sys-links">(.*?)</script>', text, re.S)
-        if m:
-            names = {i: n for n, i in policy_build.labels_in(text).items()}
-            for a, b, short, more, sources, *_ in json.loads(m[1]):
-                for label, url in sources:
-                    out.setdefault(url, []).append({"page": f.name, "id": "", "place": f"Systems map: {names.get(a, a)} and {names.get(b, b)}",
-                                                    "label": label, "text": f"{short.rstrip('*')} {more}"})
+        for x in read_page(f.name, f.read_text(encoding="utf-8")):
+            if x["url"]:
+                out.setdefault(x["url"], []).append(x)
     return out
 
 
