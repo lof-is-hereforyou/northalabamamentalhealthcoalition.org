@@ -376,7 +376,12 @@ def propose(x):
             raise
     body = (f"**To see and approve this change, [open it as a pull request](https://github.com/{repo}/compare/main...{branch}?expand=1), then press Create pull request.** "
             f"Close this issue when you are done.\n\n{x['body']}\n\n<!-- policy-branch: {branch} files: {' '.join(x['files'])} -->")
-    print(run("gh", "issue", "create", "--title", x["title"], "--body", body, "--label", LABEL).strip())
+    link = run("gh", "issue", "create", "--title", x["title"], "--body", body, "--label", LABEL).strip()
+    print(link)
+    # A pull request emails the person in CODEOWNERS by itself; an issue has to be assigned to them.
+    owners = ROOT / ".github" / "CODEOWNERS"
+    for who in re.findall(r"(?m)^/policies/.*?@([\w-]+)\s*$", owners.read_text() if owners.exists() else ""):
+        subprocess.run(["gh", "issue", "edit", link, "--add-assignee", who], cwd=ROOT, capture_output=True, check=False)
 
 
 def recall():
