@@ -1,0 +1,11 @@
+Name: Psychology license compact (PSYPACT)
+Level: State
+Type: Law
+In effect since: June 2021
+Link: https://law.justia.com/codes/alabama/title-34/chapter-26/article-5/
+Code sections: 34-26-8*
+Systems: Workforce; Treatment services
+Last checked: 2026-12-30
+On the page: yes
+
+Lets psychologists licensed in one member state practice in others, by telehealth or for short in-person periods. Code of Alabama §34-26-80 and following.

@@ -1,0 +1,4 @@
+{
+  "about": "Corrections to single links, kept apart from the word list so that updates never undo them. Each one names a meeting date and a few words from the passage, then the systems to 'drop' or 'add'. Example: { \"date\": \"2024-08-13\", \"words\": \"Kenny plans to retire soon\", \"drop\": [\"access-and-service-delivery\"], \"add\": [] }",
+  "fixes": []
+}

@@ -1,0 +1,10 @@
+Name: National Suicide Hotline Designation Act
+Level: Federal
+Type: Law
+In effect since: 2020
+Link: https://www.govinfo.gov/content/pkg/PLAW-116publ172/html/PLAW-116publ172.htm
+Systems: Policy and governance; Financing and coverage; Crisis and acute care
+Last checked: 2026-12-30
+On the page: yes
+
+Makes 988 the national number for suicide and mental health crisis calls, and lets states charge a phone fee to support it.

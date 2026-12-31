@@ -1,0 +1,11 @@
+Name: Age of consent for health care (Act 2025-455)
+Level: State
+Type: Law
+In effect since: October 1, 2025
+Link: https://alaleg.gov/files/pdf/SearchableInstruments/2025RS/SB101-enr.pdf
+Code sections: 16-22-16.2, 22-8-*
+Systems: Policy and governance; Prevention and early intervention; Treatment services; Schools and child welfare; Family, friends and community
+Last checked: 2026-12-30
+On the page: yes
+
+Raises the age at which a young person can consent to medical and mental health care from 14 to 16, with exceptions. Students under 16 need written permission from a parent for ongoing school counseling, except in cases such as an imminent threat.

@@ -1,0 +1,11 @@
+Name: Naloxone access
+Level: State
+Type: Law
+In effect since: Amended 2016
+Link: https://law.justia.com/codes/alabama/title-20/chapter-2/article-13/section-20-2-280/
+Code sections: 20-2-280
+Systems: Prevention and early intervention; Crisis and acute care; Family, friends and community
+Last checked: 2026-12-30
+On the page: yes
+
+Allows naloxone, which reverses an opioid overdose, to be prescribed and dispensed to people at risk, their family and friends, and responders. It protects people who give it in good faith. Code of Alabama §20-2-280.

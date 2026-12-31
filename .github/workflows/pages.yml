@@ -10,6 +10,8 @@ name: Publish site to GitHub Pages
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: "20 7 * * *" # once a day, just after midnight Central, so start and end dates in the policy list show on time
   workflow_dispatch:
 
 permissions:
@@ -32,15 +34,20 @@ jobs:
           mkdir _site
           rsync -a \
             --exclude='.git/' --exclude='.github/' --exclude='_site/' \
-            --exclude='_editor/' --exclude='notes/' \
+            --exclude='_editor/' --exclude='notes/' --exclude='/policies/' \
             --exclude='*.command' --exclude='*.py' --exclude='*.md' \
             --exclude='.gitignore' --exclude='.DS_Store' \
             ./ _site/
           touch _site/.nojekyll
 
+      # The Policy in effect list is kept as text files in policies/. A mistake in one stops here,
+      # names the file, and leaves the live site as it was.
+      - name: Write the policy list into the systems page
+        run: python3 policies/tools/build.py _site/systems/index.html
+
       - name: Check that nothing private is in the upload
         run: |
-          if find _site \( -path '_site/_editor*' -o -path '_site/notes*' -o -name '*.command' -o -name '*.py' -o -name '*.md' \) | grep .; then
+          if find _site \( -path '_site/_editor*' -o -path '_site/notes*' -o -path '_site/policies*' -o -name '*.command' -o -name '*.py' -o -name '*.md' \) | grep .; then
             echo "Private files found in the upload; stopping." >&2
             exit 1
           fi

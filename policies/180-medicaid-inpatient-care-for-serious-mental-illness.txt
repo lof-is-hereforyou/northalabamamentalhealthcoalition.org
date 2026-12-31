@@ -1,0 +1,11 @@
+Name: Medicaid inpatient care for serious mental illness
+Level: Federal
+Type: Medicaid approval
+In effect since: May 20, 2022
+Ends: 2027-05-19
+Link: https://www.medicaid.gov/medicaid/section-1115-demonstrations/downloads/al-smi-stcs-mntrng-rdsgn-ovrly-ltr-06252025.pdf
+Systems: Financing and coverage; Crisis and acute care
+Last checked: 2026-12-30
+On the page: yes
+
+Lets Alabama Medicaid pay for short stays in certain psychiatric hospitals for adults ages 21 to 64. The hospitals are in Mobile and Baldwin counties, but enrollees from any county can use them. It ends May 19, 2027.

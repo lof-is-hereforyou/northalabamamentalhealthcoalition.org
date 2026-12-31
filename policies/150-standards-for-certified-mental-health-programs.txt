@@ -1,0 +1,10 @@
+Name: Standards for certified mental health programs
+Level: State
+Type: Rule
+In effect since: Amended December 14, 2026
+Link: https://admincode.alaleg.gov/api/chapter/580-2-20
+Systems: Policy and governance; Workforce; Data, evaluation and quality; Treatment services; Community supports and recovery
+Last checked: 2026-12-31
+On the page: yes
+
+Sets rules for providers certified by the Department of Mental Health, including staffing, the rights of people served and incident reporting. Rules for Certified Community Behavioral Health Clinics were added December 14, 2026. Administrative Code 580-2-20.

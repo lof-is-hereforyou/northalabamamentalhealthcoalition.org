@@ -1,0 +1,10 @@
+Name: Continuum of Care program rule (24 CFR 578.7)
+Level: Federal
+Type: Rule
+In effect since: 2012
+Link: https://www.law.cornell.edu/cfr/text/24/578.7
+Systems: Data, evaluation and quality; Housing, transportation and basic needs
+Last checked: 2026-12-30
+On the page: yes
+
+Requires local homelessness planning groups to have a board, count people experiencing homelessness at least every two years, and use one coordinated process to assess needs.

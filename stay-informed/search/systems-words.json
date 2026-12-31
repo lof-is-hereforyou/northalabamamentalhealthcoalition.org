@@ -1,0 +1,58 @@
+{
+  "about": "Words that link a passage of the minutes to the systems pages. 'clear' words count 2 and 'weak' words count 1; a word used more than once, or in the heading, counts half as much again. A passage needs 3 to get a link, at least one of the words has to be in the text under the heading (or two clear words in the heading), and one word in passing is never enough. Edit a line to add or drop a word. Endings (jail, jails) do not need to be listed. 'ignore' lists names that hold one of these words but mean something else. To correct a single passage, use systems-fixes.json instead.",
+  "ignore": ["Governor's Drive", "nursing school", "School of Nursing", "medical school", "School of Medicine", "nursing student", "School of Social Work"],
+  "systems": {
+    "policy-and-governance": {
+      "clear": ["legislation", "legislative", "legislature", "house bill", "senate bill", "HB 70", "HB-70", "River Act", "H.R. 1", "One Big Beautiful Bill", "state law", "Alabama law", "federal law", "new law", "state representative", "state senator", "lawmaker", "legislator", "Children's Policy Council", "public policy", "mental health task force", "Uniform Standard", "executive order", "public comment"],
+      "weak": ["bill", "law", "policy", "governor", "senator", "advocacy", "task force", "regulation", "Department of Mental Health", "ADMH", "sponsor", "vote"]
+    },
+    "financing-and-coverage": {
+      "clear": ["Medicaid", "Medicare", "insurance", "uninsured", "underinsured", "Blue Cross", "reimbursement", "grant money", "federal funding", "state funding", "federal funds", "state funds", "funding cut", "budget cut", "opioid settlement", "settlement funds", "copay", "parity", "block grant"],
+      "weak": ["funding", "funded", "grant", "budget", "coverage", "afford", "cost", "million", "billing", "self-pay", "pay for"]
+    },
+    "workforce": {
+      "clear": ["workforce", "psychiatric residency", "residency program", "staffing", "staff shortage", "shortage of", "provider shortage", "recruiting", "internship", "clinical rotation", "licensure", "loan repayment", "burnout", "nursing student", "social work student", "employee retention", "not enough nurses", "job fair", "CIT training", "continuing education"],
+      "weak": ["shortage", "resident", "residency", "recruit", "hire", "hiring", "turnover", "training", "trained", "certification", "salary", "pay scale", "intern", "nursing school", "School of Nursing", "student placement", "retention"]
+    },
+    "data-evaluation-and-quality": {
+      "clear": ["GAP Survey", "needs assessment", "assessment survey", "collaboration survey", "data collection", "outcome measure", "survey results", "research project", "statistics", "quality improvement", "accreditation", "data sharing"],
+      "weak": ["data", "survey", "research", "evaluation", "outcomes", "measure", "metrics", "respondents", "percent", "study", "analysis", "dashboard"]
+    },
+    "prevention-and-early-intervention": {
+      "clear": ["suicide prevention", "abuse prevention", "early intervention", "prevention program", "drug free", "overdose prevention", "prevention", "QPR", "mental health first aid", "Red Ribbon", "first episode", "early detection", "developmental screening"],
+      "weak": ["prevent", "awareness", "screening", "screen", "stigma", "education", "warning signs", "presentations to schools", "narcan"]
+    },
+    "access-and-service-delivery": {
+      "clear": ["outpatient", "telehealth", "telemedicine", "residential treatment", "substance abuse treatment", "substance use treatment", "treatment center", "treatment program", "treatment facility", "psychiatric urgent care", "medication management", "psychotherapy", "electroconvulsive", "ECT", "ketamine", "IOP", "partial hospitalization", "rehab", "medication assisted", "long term treatment", "long-term facility", "dual diagnosis"],
+      "weak": ["therapy", "therapist", "counseling", "counselor", "psychiatrist", "psychiatric", "medication", "treatment", "clinic", "wait list", "waiting list", "Wellstone", "Decatur West", "Longleaf", "addiction", "substance use", "substance abuse", "diagnosis"]
+    },
+    "crisis-and-acute-care": {
+      "clear": ["988", "mobile crisis", "crisis center", "crisis line", "crisis team", "crisis stabilization", "crisis services", "mental health crisis", "Wellstone Emergency Services", "WES", "CAMCT", "psychiatric bed", "pediatric bed", "inpatient", "emergency custody", "involuntary commitment", "civil commitment", "involuntarily committed", "pediatric emergency", "psychiatric unit", "acute care", "detox", "attempted suicide", "crisis intervention", "psychiatric emergency"],
+      "weak": ["crisis", "emergency room", "emergency department", "ER", "ED", "HEMSI", "ambulance", "911", "suicide", "suicidal", "overdose", "CIT", "commitment", "petition", "hospitalized", "beds", "stabilized", "discharge"]
+    },
+    "community-supports-and-recovery": {
+      "clear": ["peer support", "support group", "recovery support", "recovery residence", "recovery center", "sober living", "Oxford House", "supportive housing", "supported employment", "group home", "peer specialist", "First Stop", "Our Place", "day program", "clubhouse", "vocational rehabilitation", "Department of Rehab", "case management", "recovery meeting", "Dharma Recovery", "Best Life Recovery"],
+      "weak": ["recovery", "case manager", "peer", "NAMI", "drop-in", "life skills", "employment", "transitional", "lived experience", "Community of Hope", "Thrive"]
+    },
+    "children-and-schools": {
+      "clear": ["foster care", "foster parent", "foster child", "DHR", "child welfare", "school system", "city schools", "county schools", "school counselor", "child abuse", "Children's Advocacy Center", "Child Advocacy Center", "NCAC", "Kids to Love", "Head Start", "special education", "IEP", "child and adolescent", "Children's Policy Council", "mental health services coordinator"],
+      "weak": ["school", "children", "child", "teen", "teenager", "youth", "adolescent", "student", "pediatric", "teacher", "kid", "classroom", "bullying"]
+    },
+    "courts-police-and-jails": {
+      "clear": ["jail", "prison", "inmate", "incarcerated", "probate court", "probate judge", "mental health court", "drug court", "municipal court", "jail diversion", "diversion program", "law enforcement", "police department", "police officer", "CIT officer", "CIT training", "CIT program", "CIT coordinator", "sheriff", "court order", "court-ordered", "assisted outpatient treatment", "AOT", "Chief of Corrections", "correctional", "parole", "reentry", "Legal Services Alabama"],
+      "weak": ["judge", "court", "police", "HPD", "officer", "CIT", "arrest", "arrested", "criminal", "deputy", "probation", "crime", "attorney", "MCSD", "probate"]
+    },
+    "housing-and-social-conditions": {
+      "clear": ["homeless", "homelessness", "unsheltered", "affordable housing", "housing program", "Homeless Outreach Initiative", "eviction", "public transit", "food bank", "food pantry", "SNAP", "homeless camp", "Rescue Mission", "transportation", "social determinants", "Continuum of Care", "boarding home", "bus pass"],
+      "weak": ["housing", "shelter", "rent", "apartment", "bus", "food", "clothing", "jobs", "unemployed", "Salvation Army", "basic needs", "tent", "landlord", "utilities", "place to live", "place to stay", "ride"]
+    },
+    "physical-health-care": {
+      "clear": ["primary care", "neighborhood nursing", "community health worker", "health fair", "physical health", "public health", "blood pressure", "diabetes", "chronic disease", "health screening", "integrated care", "maternal health", "postpartum", "community health center", "blood test", "rural hospital"],
+      "weak": ["hospital", "nurse", "nursing", "physician", "medical", "emergency room", "emergency department", "clinic", "wellness check"]
+    },
+    "family-friends-and-community": {
+      "clear": ["family member", "loved one", "caregiver", "care giver", "family support", "parenting class", "parent class", "grandparent", "kinship", "faith-based", "faith community", "family-to-family", "congregation", "St. Vincent de Paul", "loneliness", "social connection"],
+      "weak": ["family", "families", "parent", "mother", "father", "mom", "son", "daughter", "church", "faith", "friend", "spouse", "volunteer", "grieving", "grief", "pastor", "ministry"]
+    }
+  }
+}

@@ -220,5 +220,5 @@
     return (h >>> 0).toString(36);
   }
 
-  root.NAMHCSearch = { build: build, search: search, marks: marks, stem: stem, meaningText: meaningText, hash: hash };
+  root.NAMHCSearch = { build: build, search: search, marks: marks, stem: stem, stems: stems, meaningText: meaningText, hash: hash };
 })(typeof window !== 'undefined' ? window : globalThis);

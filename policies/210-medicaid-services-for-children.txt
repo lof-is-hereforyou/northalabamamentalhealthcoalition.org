@@ -1,0 +1,10 @@
+Name: Medicaid services for children (EPSDT)
+Level: Federal
+Type: Law
+In effect since: 1967
+Link: https://www.medicaid.gov/medicaid/benefits/early-and-periodic-screening-diagnostic-and-treatment
+Systems: Financing and coverage; Prevention and early intervention; Treatment services; Schools and child welfare
+Last checked: 2026-12-30
+On the page: yes
+
+Requires Medicaid to cover screening, diagnosis and treatment for enrollees under 21, including mental health care.

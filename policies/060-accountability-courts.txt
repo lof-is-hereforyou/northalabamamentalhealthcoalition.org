@@ -1,0 +1,11 @@
+Name: Accountability courts (Act 2025-183)
+Level: State
+Type: Law
+In effect since: October 1, 2025
+Link: https://alaleg.gov/files/pdf/SearchableInstruments/2025RS/SB200-enr.pdf
+Code sections: 12-23A-*
+Systems: Treatment services; Courts, police and jails
+Last checked: 2026-12-30
+On the page: yes
+
+Turns drug courts into accountability courts, which can also accept veterans and people whose mental illness was a significant factor in the offense.
