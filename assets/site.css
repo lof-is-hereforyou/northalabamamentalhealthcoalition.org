@@ -281,6 +281,24 @@ mark { background: #D6E7FF; color: inherit; padding: 0 0.1em; border-radius: 2px
 .mx-passage { border-left-color: var(--blue); }
 .mx-hit .mx-source { margin-top: 0.75rem; }
 .mx-more { margin-top: 1rem; }
+.mx-related { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0 0 0.75rem; }
+.mx-related-label { font-size: 0.9375rem; font-weight: 600; color: var(--gray); }
+.mx-tag { font: inherit; font-size: 0.9375rem; font-weight: 600; line-height: 1.25; text-align: left; min-height: 2.75rem; padding: 0.35rem 0.8rem; border: 1px solid var(--blue-deep); border-radius: 8px; background: #fff; color: var(--blue-deep); cursor: pointer; }
+.mx-tag:hover { background: var(--blue-wash); }
+.mx-tag[aria-expanded="true"] { background: var(--blue-deep); color: #fff; }
+.mx-tag:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.mx-panel { background: var(--blue-wash); border-radius: 10px; padding: 1rem 1.25rem; margin: 0 0 0.75rem; }
+.mx-panel[hidden] { display: none; }
+.mx-panel h3 { font-size: 1.15rem; margin: 0 0 0.25rem; }
+.mx-panel h4 { font-size: 1rem; margin: 0.9rem 0 0.25rem; }
+.mx-panel p { margin: 0; }
+.mx-policies { list-style: none; margin: 0 0 0.4rem; padding: 0; }
+.mx-policies li { max-width: 46rem; padding: 0.35rem 0; line-height: 1.4; overflow-wrap: anywhere; }
+.mx-small { font-size: 0.9375rem; color: var(--ink); }
+.mx-policies .mx-small { display: block; }
+.mx-policy { border: 1px solid var(--rule); border-radius: 10px; padding: 0.35rem 1.1rem; margin: 0.75rem 0; }
+.mx-policy summary { cursor: pointer; font-weight: 600; color: var(--ink-strong); padding: 0.5rem 0; }
+.mx-policy h3 { font-size: 1rem; margin: 0.5rem 0 0.1rem; }
 .mx-meaning { margin-top: 2rem; padding: 1.25rem 1.5rem; background: var(--cream); border-radius: 10px; }
 .mx-meaning > h2 { font-size: 1.35rem; margin-bottom: 0.4rem; }
 .mx-meaning .btn[aria-disabled] { opacity: 0.6; cursor: progress; }

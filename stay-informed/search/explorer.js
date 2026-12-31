@@ -80,7 +80,111 @@
     if (sec.text.join('').length > shown + 5)
       box.appendChild(sectionBlock(sec, ideas, 'Read the whole section' + (r.more ? ' (' + r.more + ' more matching passage' + (r.more === 1 ? '' : 's') + ')' : '')));
     box.appendChild(source(m));
+    relatedRow(box, p);
     return box;
+  }
+
+  // Links from a passage to the systems pages and policy lists. related.js works them out from the
+  // current minutes, systems page and policy feed. If those cannot be loaded, the search works without them.
+  var PLACES = window.NAMHC_PLACES || {  // the private draft sets its own
+    systems: '../../systems/index.html', site: new URL('../../systems/', location.href).href,
+    feed: 'https://lof-is-hereforyou.github.io/policy-watch/policy-feed.json'
+  };
+  var rel = null, relId = 0;
+  function relatedData(synonyms) {
+    Promise.all([
+      getJSON('systems-words.json'),
+      getJSON('systems-fixes.json').catch(function () { return { fixes: [] }; }),
+      fetch(PLACES.systems).then(function (r) { if (!r.ok) throw new Error(); return r.text(); }),
+      getJSON(PLACES.feed).catch(function () { return null; })
+    ]).then(function (got) {
+      var s = NAMHCRelated.readSystems(got[2], PLACES.site), feed = got[3];
+      if (!s.policies.length) return;
+      var updates = ((feed && feed.items) || []).map(function (i) {
+        return { title: i.title, url: i.source_url, date: i.date, type: i.type, status: i.status, closes: i.comments_close, ids: (i.domain_ids || []).concat(i.system_ids || []) };
+      });
+      rel = { list: NAMHCRelated.build(got[0], got[1].fixes, NAMHCSearch.stems), names: s.names, pages: s.pages, policies: s.policies, updates: updates, feedOk: !!feed,
+        pix: NAMHCRelated.policyIndex(s.policies, synonyms), uix: NAMHCRelated.policyIndex(updates, synonyms) };
+      if (input.value.trim() && index && !results.contains(document.activeElement)) render();
+    }).catch(function () {});
+  }
+  function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function isOpen(u) { return u.closes && u.closes >= today(); }
+  function updateOrder(a, b) { return (isOpen(b) ? 1 : 0) - (isOpen(a) ? 1 : 0) || (a.date < b.date ? 1 : -1); }  // open for comment first, then newest
+  function link(text, href, away) {
+    var a = el('a', null, text);
+    if (/^https?:/.test(href)) a.href = href;
+    if (away) { a.target = '_blank'; a.rel = 'noopener'; }
+    return a;
+  }
+  function policyRows(list, line) {
+    var ul = el('ul', 'mx-policies');
+    list.forEach(function (x) {
+      var li = el('li'); li.appendChild(link(x.title.length > 150 ? x.title.slice(0, 150).replace(/\s+\S*$/, '') + '…' : x.title, x.url, true));
+      var small = el('span', 'mx-small', line(x)); li.appendChild(small);
+      ul.appendChild(li);
+    });
+    return ul;
+  }
+  function policyLine(p) { return [p.level, p.since].filter(Boolean).join(' · '); }
+  function updateLine(u) {
+    return [u.type.charAt(0).toUpperCase() + u.type.slice(1), u.status, niceDate(u.date.slice(0, 10))].filter(Boolean).join(' · ') + (isOpen(u) ? ' · Open for public comment until ' + niceDate(u.closes) : '');
+  }
+  function group(box, title, list, line, all, none) {
+    box.appendChild(el('h4', null, title));
+    if (list.length) box.appendChild(policyRows(list.slice(0, 3), line)); else box.appendChild(el('p', 'mx-small', none));
+    if (all && list.length) { var p = el('p', 'mx-small'); p.appendChild(link(all.text, all.href)); box.appendChild(p); }
+  }
+
+  function relatedRow(box, passage) {
+    if (!rel) return;
+    var tags = NAMHCRelated.tag(rel.list, passage).filter(function (s) { return rel.names[s.id]; });
+    if (!tags.length) return;
+    var row = el('div', 'mx-related'), panel = el('div', 'mx-panel'), buttons = [];
+    row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Related systems');
+    row.appendChild(el('span', 'mx-related-label', 'Related systems'));
+    panel.id = 'mx-panel-' + (++relId); panel.hidden = true;
+    tags.forEach(function (s) {
+      var b = el('button', 'mx-tag', rel.names[s.id]); b.type = 'button';
+      b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', panel.id);
+      b.addEventListener('click', function () {
+        var open = b.getAttribute('aria-expanded') !== 'true';
+        buttons.forEach(function (o) { o.setAttribute('aria-expanded', String(open && o === b)); });
+        panel.hidden = !open; panel.textContent = '';
+        if (open) systemPanel(panel, s.id, passage);
+      });
+      buttons.push(b); row.appendChild(b);
+    });
+    box.appendChild(row); box.appendChild(panel);
+  }
+
+  function systemPanel(panel, id, passage) {
+    var name = rel.names[id], close = NAMHCRelated.closeness(rel.pix, passage);
+    var has = function (x) { return x.ids.indexOf(id) >= 0; };
+    var mine = rel.policies.map(function (p, i) { return { p: p, s: close[i] || 0 }; }).filter(function (x) { return has(x.p); })
+      .sort(function (a, b) { return b.s - a.s; }).map(function (x) { return x.p; });
+    var ups = rel.updates.filter(has).sort(updateOrder), here = PLACES.site + '?system=' + id;
+    panel.appendChild(el('h3', null, name));
+    var p = el('p'); p.appendChild(link('Read about this system in North Alabama', rel.pages[id])); panel.appendChild(p);
+    group(panel, 'Policy in effect', mine, policyLine, { text: 'See all ' + mine.length + ' for this system', href: here + '#in-effect' }, 'None listed for this system.');
+    group(panel, 'Policy updates', ups, updateLine, { text: 'See all ' + ups.length + ' for this system', href: here + '#changing' },
+      rel.feedOk ? 'None sorted into this system yet.' : 'The list could not be loaded just now.');
+  }
+
+  // Above the results: policies whose own wording matches the search.
+  function policyMatches(q) {
+    if (!rel) return;
+    var now = NAMHCRelated.matching(rel.pix, rel.policies, q), ups = NAMHCRelated.matching(rel.uix, rel.updates, q).sort(updateOrder);
+    var note = el('p', 'note', 'Related systems and policies are matched automatically by the words used. They are not the coalition’s position, and some will not fit. ');
+    note.appendChild(link('Report a wrong link', new URL('../get-involved/#contact', PLACES.site).href));
+    if (now.length || ups.length) {
+      var d = el('details', 'mx-policy');
+      d.appendChild(el('summary', null, 'Policies that match this search: ' + [now.length ? now.length + ' in effect' : '', ups.length ? ups.length + ' recent update' + (ups.length === 1 ? '' : 's') : ''].filter(Boolean).join(', ')));
+      if (now.length) { d.appendChild(el('h3', null, 'Policy in effect')); d.appendChild(policyRows(now, policyLine)); }
+      if (ups.length) { d.appendChild(el('h3', null, 'Policy updates')); d.appendChild(policyRows(ups, updateLine)); }
+      results.appendChild(d);
+    }
+    results.appendChild(note);
   }
 
   function quoted(list) { return list.map(function (t) { return '“' + t + '”'; }).join(', '); }
@@ -102,6 +206,7 @@
     }); });
     if (!hits.length) {
       statusEl.textContent = 'Nothing in the minutes matches' + (year === 'all' ? '' : ' in ' + year) + '. Try a simpler word' + (year === 'all' ? '.' : ', or choose All years.');
+      policyMatches(q);
       meaningBox(q, {});
       return;
     }
@@ -123,6 +228,7 @@
     if (guess.length) bar.appendChild(el('p', 'note', 'No exact match for part of your search. Showing close spellings: ' + quoted(guess) + '.'));
     if (also.length) bar.appendChild(el('p', 'note', 'Also looked for ' + quoted(also.slice(0, 8)) + (also.length > 8 ? ' and similar words' : '') + '.'));
     if (bar.children.length) results.appendChild(bar);
+    policyMatches(q);
     hits.slice(0, limit).forEach(function (r) { results.appendChild(resultBlock(r, ideas)); });
     if (hits.length > limit) {
       var more = el('button', 'btn mx-more', 'Show more results'); more.type = 'button';
@@ -213,6 +319,7 @@
   ]).then(function (got) {
     var first = !data; full = true; data = got[0];
     index = NAMHCSearch.build(data, got[1].groups);
+    if (window.NAMHCRelated) relatedData(got[1].groups);
     if (first) yearButtons();
     if (input.value.trim() || first || !results.querySelector('details[open]')) render();
   }).catch(function () {
