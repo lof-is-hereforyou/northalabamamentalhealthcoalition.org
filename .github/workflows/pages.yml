@@ -34,7 +34,7 @@ jobs:
           mkdir _site
           rsync -a \
             --exclude='.git/' --exclude='.github/' --exclude='_site/' \
-            --exclude='_editor/' --exclude='notes/' --exclude='/policies/' \
+            --exclude='_editor/' --exclude='notes/' --exclude='/policies/' --exclude='/source-check/' \
             --exclude='*.command' --exclude='*.py' --exclude='*.md' \
             --exclude='.gitignore' --exclude='.DS_Store' \
             ./ _site/
@@ -47,7 +47,7 @@ jobs:
 
       - name: Check that nothing private is in the upload
         run: |
-          if find _site \( -path '_site/_editor*' -o -path '_site/notes*' -o -path '_site/policies*' -o -name '*.command' -o -name '*.py' -o -name '*.md' \) | grep .; then
+          if find _site \( -path '_site/_editor*' -o -path '_site/notes*' -o -path '_site/policies*' -o -path '_site/source-check*' -o -name '*.command' -o -name '*.py' -o -name '*.md' \) | grep .; then
             echo "Private files found in the upload; stopping." >&2
             exit 1
           fi

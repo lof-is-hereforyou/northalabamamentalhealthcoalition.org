@@ -1,0 +1,41 @@
+# The monthly check of the sources behind the systems pages. Uses fixed rules, no AI. How it works: source-check/README.md
+# It opens one GitHub issue when something needs a person. It never changes a page.
+name: Source check
+
+on:
+  schedule:
+    - cron: "0 13 5 * *" # the 5th of each month, 7 AM Central in winter, 8 AM in summer
+  workflow_dispatch:
+    inputs:
+      trial:
+        description: "Trial run: show the result here, open no issue"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: source-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Install the PDF reader
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils >/dev/null
+      - name: Test the check itself
+        run: python3 -m unittest discover -s source-check/tools
+      - name: Check the sources
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python3 source-check/tools/source_check.py ${{ inputs.trial && '--dry-run' || '' }}

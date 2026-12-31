@@ -1,0 +1,246 @@
+# Yearly reports behind the figures on the systems pages. The monthly check reads this file (see README.md).
+# Leave one empty line between reports. Lines that start with # are notes.
+#
+# Name: what the report is called
+# We use: the edition our figures come from. Correct it after you update the pages
+# Find: a piece of the web address of the edition we use, as linked on the pages. Several are parted by a space
+# Next edition: what to look for
+# Look from: year-month to start looking. Most are guesses from when the last edition came out
+# Where: the page to look on
+# Try: (only if known) the likely web address of the next edition. The check opens it every month and says when it is out
+# Note: (only if needed) anything the next person should know
+
+Name: SAMHSA state mental health report (Uniform Reporting System)
+We use: 2025
+Find: rpt57187
+Next edition: 2026 report for Alabama
+Look from: 2027-07
+Where: https://www.samhsa.gov/data/data-we-collect/urs-uniform-reporting-system
+
+Name: HUD housing list
+We use: 2025, compared with 2022
+Find: CoC_HIC_CoC_AL-503-2025 CoC_HIC_CoC_AL-507-2025
+Next edition: 2026 list
+Look from: 2027-05
+Where: https://www.hudexchange.info/programs/coc/coc-housing-inventory-count-reports/
+Try: https://files.hudexchange.info/reports/published/CoC_HIC_CoC_AL-503-2026_AL_2026.pdf
+Note: Look at how veterans' vouchers are listed before comparing with earlier years.
+
+Name: HUD count of people without a home
+We use: January 2025, compared with 2022
+Find: CoC_PopSub_CoC_AL-503-2025 CoC_PopSub_State_AL_2025 AL-2025-PIT-Data-Fact-Sheet
+Next edition: January 2026 count
+Look from: 2027-05
+Where: https://www.hudexchange.info/programs/coc/coc-homeless-populations-and-subpopulations-reports/
+Try: https://files.hudexchange.info/reports/published/CoC_PopSub_CoC_AL-503-2026_AL_2026.pdf
+
+Name: County Health Rankings
+We use: the March 2026 update
+Find: countyhealthrankings.org/health-data
+Next edition: a replacement source
+Look from: 2027-01
+Where: https://www.countyhealthrankings.org/findings-and-insights/blog/faq-chrr-program-status-and-funding
+Note: The project says it will make no more yearly releases and promised its website only through December 2026. Save copies of the county pages, and look for each figure at its original source.
+
+Name: Social Security, SSI by county
+We use: December 2024
+Find: ssi_sc/2024
+Next edition: December 2025
+Look from: 2026-07
+Where: https://www.ssa.gov/policy/docs/statcomps/ssi_sc/index.html
+Try: https://www.ssa.gov/policy/docs/statcomps/ssi_sc/2025/al.html
+
+Name: Social Security, statewide figures
+We use: December 2025
+Find: cong_stats/2025
+Next edition: December 2026
+Look from: 2027-07
+Where: https://www.ssa.gov/policy/docs/factsheets/cong_stats/
+Try: https://www.ssa.gov/policy/docs/factsheets/cong_stats/2026/al.html
+
+Name: Census QuickFacts (health insurance and child poverty)
+We use: 2024 estimates
+Find: census.gov/quickfacts
+Next edition: 2025 estimates
+Look from: 2026-12
+Where: https://www.census.gov/quickfacts/fact/table/cullmancountyalabama,madisoncountyalabama,AL/PST045225
+Note: The page keeps one address and its numbers change. The Census Bureau releases new poverty estimates each December.
+
+Name: Child poverty rate, USAFacts
+We use: 2024
+Find: usafacts.org/answers/what-is-the-us-poverty-rate
+Next edition: 2025 rate
+Look from: 2027-01
+Where: https://usafacts.org/answers/what-is-the-us-poverty-rate/state/alabama/
+
+Name: Uninsured residents, State Health Access Data Assistance Center
+We use: 2024
+Find: shadac.org/alabama
+Next edition: 2025 rate
+Look from: 2027-01
+Where: https://www.shadac.org/alabama
+
+Name: People receiving SNAP by county, Federal Reserve data
+We use: 2023
+Find: fred.stlouisfed.org/series/CBR01
+Next edition: 2024
+Look from: 2027-01
+Where: https://fred.stlouisfed.org/series/CBR01089ALA647NCEN
+
+Name: Mental Health America, State of Mental Health
+We use: 2026
+Find: 2026-State-of-Mental-Health-in-America
+Next edition: 2027 report
+Look from: 2027-10
+Where: https://mhanational.org/the-state-of-mental-health-in-america/
+
+Name: Mental Health America, figures still from the 2025 report
+We use: 2025
+Find: State-of-Mental-Health-2025
+Next edition: 2026 report, already out
+Look from: 2026-11
+Where: https://www.mhanational.org/wp-content/uploads/2026/11/2026-State-of-Mental-Health-in-America-FINAL.pdf
+Note: See whether the 2026 report has each of these measures. If a measure was dropped, keep the 2025 figure with its year, and delete this entry.
+
+Name: National Low Income Housing Coalition, Out of Reach
+We use: 2026
+Find: nlihc.org/oor/state/al
+Next edition: 2027 report
+Look from: 2027-07
+Where: https://nlihc.org/oor/state/al
+
+Name: Federal health center figures (HRSA)
+We use: 2025
+Find: data.hrsa.gov/topics/healthcenters/uds
+Next edition: 2026 figures
+Look from: 2027-08
+Where: https://data.hrsa.gov/topics/healthcenters/uds/overview/state/AL
+
+Name: Alabama Kids Count
+We use: the 2025 Data Book
+Find: alavoices.org/wp-content/uploads/2026/02
+Next edition: 2026 Data Book
+Look from: 2027-02
+Where: https://alavoices.org/alabama-kids-count/
+
+Name: Alabama Department of Mental Health annual report
+We use: fiscal year 2025
+Find: Annual-Report-FY25
+Next edition: fiscal year 2026
+Look from: 2027-04
+Where: https://mh.alabama.gov/
+
+Name: Legislative budget hearings, Mental Health and Medicaid
+We use: January 2026
+Find: BudgetHearings/2026
+Next edition: 2027 hearings
+Look from: 2027-02
+Where: https://alison.legislature.state.al.us/
+
+Name: State budgets, General Fund and education
+We use: fiscal year 2027
+Find: SGF-FY27-ENACTED ETF-FY27-ENACTED
+Next edition: fiscal year 2028
+Look from: 2027-05
+Where: https://alison.legislature.state.al.us/
+
+Name: WellStone plan
+We use: fiscal years 2026 and 2027
+Find: WellStone-Behavioral-Health.pdf
+Next edition: fiscal years 2028 and 2029
+Look from: 2027-10
+Where: https://mh.alabama.gov/
+
+Name: Alabama opioid council report
+We use: 2025
+Find: Overdose-and-Addiction-Council-Report-2025
+Next edition: 2026 report
+Look from: 2027-01
+Where: https://mh.alabama.gov/
+
+Name: Alabama deaths, Department of Public Health
+We use: 2024
+Find: ataglance2024
+Next edition: 2025 figures
+Look from: 2027-04
+Where: https://www.alabamapublichealth.gov/healthstats/
+Try: https://www.alabamapublichealth.gov/healthstats/assets/ataglance2025.pdf
+
+Name: ALL Kids enrollment by county
+We use: July 2026
+Find: allkids/assets/07-26
+Next edition: July 2027
+Look from: 2027-08
+Where: https://www.alabamapublichealth.gov/allkids/
+
+Name: Department of Youth Services annual report
+We use: 2024
+Find: DYS2024AnnualReport
+Next edition: 2025 report
+Look from: 2027-06
+Where: https://dys.alabama.gov/
+
+Name: Department of Human Resources progress report
+We use: 2026 report
+Find: 2026-Annual-Progress-Services-Report
+Next edition: 2027 report
+Look from: 2027-01
+Where: https://dhr.alabama.gov/
+Note: An addendum to the 2027 report was posted in July 2026.
+
+Name: Provider directory, Department of Mental Health
+We use: August 2025
+Find: ResourceDirectoryADMH-2025
+Next edition: 2026 directory
+Look from: 2027-01
+Where: https://mh.alabama.gov/
+
+Name: Students for each school counselor
+We use: 2024 to 2025 school year
+Find: 24-25-Ratios
+Next edition: 2025 to 2026 school year
+Look from: 2027-02
+Where: https://www.schoolcounselor.org/About-School-Counseling/School-Counselor-Roles-Ratios
+
+Name: State mental health spending per resident (NRI)
+We use: fiscal year 2024
+Find: smha-expenditures-and-funding-fy2024
+Next edition: fiscal year 2025
+Look from: 2027-09
+Where: https://nri-inc.org/
+
+Name: Health insurance market shares, American Medical Association
+We use: 2025 report
+Find: competition-health-insurance-us-markets
+Next edition: 2026 report
+Look from: 2027-01
+Where: https://www.ama-assn.org/system/files/competition-health-insurance-us-markets.pdf
+
+Name: KFF Medicaid fact sheet for Alabama
+We use: 2025
+Find: fact-sheet-medicaid-state-AL
+Next edition: a newer fact sheet
+Look from: 2027-06
+Where: https://files.kff.org/attachment/fact-sheet-medicaid-state-AL
+
+Name: KFF, income limits for parents and the coverage gap
+We use: 2026
+Find: medicaid-income-eligibility-limits-for-parents how-many-uninsured-are-in-the-coverage-gap
+Next edition: 2027 figures
+Look from: 2027-04
+Where: https://www.kff.org/affordable-care-act/state-indicator/medicaid-income-eligibility-limits-for-parents/
+
+Name: Marketplace enrollment dates
+We use: enrollment for 2027 coverage
+Find: healthinsurance.org/aca-marketplace/alabama
+Next edition: enrollment for 2028 coverage
+Look from: 2027-10
+Where: https://www.healthinsurance.org/aca-marketplace/alabama/
+
+Name: Cullman Regional community health needs assessment
+We use: 2025
+Find: 2025_PRC_CHNA_Report 2025-CHNA-Implementation-Plan
+Next edition: 2028 assessment
+Look from: 2028-06
+Where: https://cullmanregional.com/community-health-needs-assessments/
+Note: Hospitals do this every three years.
