@@ -1,5 +1,5 @@
 {
-  "about": "Words the minutes search treats as meaning the same thing. Each line is one group. Add a word to a group, or add a new line. Phrases are fine. Words that only differ in ending (veteran, veterans) do not need to be listed.",
+  "about": "Words that the minutes search and the keyword fields on the two policy lists treat as meaning the same thing. Each line is one group. Add a word to a group, or add a new line. Phrases are fine. Words that only differ in ending (veteran, veterans) do not need to be listed.",
   "groups": [
     ["transportation", "transport", "ride", "bus", "car", "taxi", "uber"],
     ["child", "children", "kid", "youth", "pediatric", "minor"],

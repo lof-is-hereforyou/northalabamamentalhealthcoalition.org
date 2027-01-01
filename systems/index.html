@@ -16,7 +16,7 @@
   <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
   <meta name="twitter:card" content="summary">
   <link rel="stylesheet" href="../assets/site.css?v=20270101a">
-  <link rel="stylesheet" href="systems.css?v=20261231m">
+  <link rel="stylesheet" href="systems.css?v=20270101a">
   <link rel="alternate" type="application/rss+xml" title="Mental health policy watch" href="https://lof-is-hereforyou.github.io/policy-watch/feed.xml">
 </head>
 <body>
@@ -115,7 +115,8 @@
         <div><h2>Policy in effect</h2></div>
         <p>Main laws, rules, court orders and budgets that shape mental health care in North Alabama. Each name links to the official text or a public summary of it. The date shows when the policy took effect or was last changed.</p>
         <p class="feed-note">Little Orange Fish selected these by hand and last reviewed each one on or after <span data-built="policies-checked">December 30, 2026</span>. An automatic check each week looks for broken links, changed source pages and end dates, but some sources cannot be checked this way. The list is not complete and is not legal advice. Inclusion does not indicate support or opposition by the coalition or its members. Proposed and recent changes are listed under <a href="#changing">Policy updates</a>.</p>
-        <div class="feed-bar three" id="policy-tools" hidden>
+        <div class="feed-bar four" id="policy-tools" hidden>
+          <div><label for="policy-words">Keyword</label><input type="search" id="policy-words" autocomplete="off" enterkeyhint="search"></div>
           <div><label for="policy-part">System</label><select id="policy-part"><option value="">All</option></select></div>
           <div><label for="policy-level">State or federal</label><select id="policy-level"><option value="">Both</option><option>State</option><option>Federal</option></select></div>
           <div><label for="policy-kind">Type</label><select id="policy-kind"><option value="">All types</option><option value="law">Laws</option><option value="rule">Rules</option><option value="court">Court orders and decisions</option><option value="money">Budgets and Medicaid approvals</option></select></div>
@@ -168,7 +169,8 @@
         <p>Bills, federal rules, state notices and news reports related to mental health policy. The list is updated once a day, and each title links to its source.</p>
         <p class="feed-note">Items are selected and sorted automatically by keyword, so some may be misclassified. Inclusion does not indicate support or opposition by the coalition or its members. <span id="feed-checked" role="status">Loading the list…</span></p>
         <div id="feed-tools" hidden>
-          <div class="feed-bar">
+          <div class="feed-bar three">
+            <div><label for="feed-words">Keyword or bill number</label><input type="search" id="feed-words" autocomplete="off" enterkeyhint="search"></div>
             <div><label for="feed-part">System</label><select id="feed-part"><option value="">All</option></select></div>
             <div><label for="feed-type">Type</label><select id="feed-type"><option value="">All types</option></select></div>
           </div>
@@ -220,6 +222,7 @@
   </footer>
   <script src="../assets/nav.js?v=20261215d" defer></script>
   <script src="../assets/motion.js?v=20261215d" defer></script>
-  <script src="systems.js?v=20261231m" defer></script>
+  <script src="../stay-informed/search/search-engine.js?v=20261231a" defer></script>
+  <script src="systems.js?v=20270101a" defer></script>
 </body>
 </html>

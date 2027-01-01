@@ -239,23 +239,111 @@
     list();
   }
 
+  // Keyword search in the two policy lists. It uses the minutes search's engine (search-engine.js), and that search's list
+  // of related words (synonyms.json), which is loaded the first time someone uses a keyword field.
+  // It looks in the text a visitor can see, except the dates and the system names, which have their own filters.
+  var finder = window.NAMHCSearch, related = null, lists = {};
+  function bills(s) { // "H.R. 5434", "HR 5434" and "HR5434" are all read as "hr 5434"
+    return s.replace(/\b([hs])\.\s?(?=r)/gi, '$1').replace(/\b([hs]j?(?:r|res|b)?)\.?\s?(?=\d)/gi, '$1 ');
+  }
+  function textNodes(li) {
+    var walk = document.createTreeWalker(li, NodeFilter.SHOW_TEXT), out = [], n;
+    while ((n = walk.nextNode())) if (!n.parentNode.matches('time, .policy-since, .feed-note')) out.push(n);
+    return out;
+  }
+  function policyText(li) { return textNodes(li).map(function (n) { return n.data; }).join(' '); }
+  function itemText(i) { return [i.title, i.status, i.source].join(' '); }
+
+  // Returns null when nothing is typed, or the terms to highlight and a test for each row (by its place in the list).
+  function keyword(which, all, text) {
+    var typed = $(which + '-words').value.trim();
+    if (!typed || !finder) return null;
+    if (!lists[which]) {
+      var ix = finder.build({ meetings: all.map(function (x) { return { sections: [{ heading: '', text: [bills(text(x))] }] }; }) }, related);
+      var seqs = all.map(function () { return ''; });
+      ix.passages.forEach(function (p) { seqs[p.mi] += p.seq; });
+      lists[which] = { ix: ix, seqs: seqs };
+    }
+    var list = lists[which];
+    var ideas = finder.search(list.ix, bills(typed)).ideas.map(function (idea) {
+      var key = idea.terms[0].key;
+      var group = list.ix.groups.filter(function (g) { return g.some(function (t) { return t.key === key; }); });
+      return {
+        // One word of a known phrase is not enough by itself, unless the word is also listed as meaning the same.
+        // A number has to be the one typed, or start with it, never a close one.
+        terms: idea.terms.filter(function (t) {
+          if (t.part) return group.some(function (g) { return g.some(function (x) { return x.key === t.key; }); });
+          return !(t.guess && /^\d+$/.test(key) && t.key.indexOf(key) !== 0);
+        }),
+        parts: idea.terms.filter(function (t) { return t.part; })
+      };
+    });
+    if (!ideas.length) return null;
+    return {
+      typed: typed,
+      ideas: ideas,
+      fits: function (n) {
+        var has = function (t) { return list.seqs[n].indexOf(' ' + t.key + ' ') >= 0; };
+        return ideas.every(function (i) { return i.terms.some(has) || (i.parts.length > 1 && i.parts.every(has)); });
+      }
+    };
+  }
+  function highlight(li, search) {
+    [].slice.call(li.querySelectorAll('mark')).forEach(function (m) { var p = m.parentNode; m.replaceWith(m.textContent); p.normalize(); });
+    if (search) textNodes(li).forEach(function (n) {
+      finder.marks(search.ideas, n.data).reverse().forEach(function (r) { // from the end, so earlier places stay right
+        var word = n.splitText(r[0]), m = document.createElement('mark');
+        word.splitText(r[1] - r[0]);
+        word.replaceWith(m);
+        m.appendChild(word);
+      });
+    });
+  }
+  function none(what, search, others) {
+    return 'No ' + what + ' match ' + (search ? '\u201c' + search.typed + '\u201d' + (others ? ' with the other filters you selected.' : '.') : 'this selection.');
+  }
+  // Runs a moment after the typing stops.
+  function onWords(which, run) {
+    var box = $(which + '-words'), wait;
+    if (!finder) { box.parentNode.hidden = true; return; }
+    box.addEventListener('input', function () { clearTimeout(wait); wait = setTimeout(run, 250); });
+    box.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter') return;
+      clearTimeout(wait);
+      run();
+      if (matchMedia('(pointer: coarse)').matches) box.blur(); // puts the phone's keyboard away
+    });
+    box.addEventListener('focus', function () {
+      if (related) return;
+      related = [];
+      fetch('../stay-informed/search/synonyms.json').then(function (r) { if (!r.ok) throw new Error(); return r.json(); }).then(function (s) {
+        related = s.groups;
+        lists = {};
+        if ($('policy-words').value) policies();
+        if ($('feed-words').value) list();
+      }).catch(function () { /* the search still works, without related words */ });
+    });
+  }
+
   // The policy list is plain HTML in the page; this only hides the rows that do not match.
   function policies() {
     var level = $('policy-level').value, kind = $('policy-kind').value, n = 0;
-    rows.forEach(function (r) {
-      var hit = (!chosen || r.dataset.systems.split(' ').indexOf(chosen) >= 0) && (!level || r.dataset.level === level) && (!kind || r.dataset.kind === kind);
+    var search = keyword('policy', rows, policyText);
+    rows.forEach(function (r, at) {
+      var hit = (!chosen || r.dataset.systems.split(' ').indexOf(chosen) >= 0) && (!level || r.dataset.level === level) && (!kind || r.dataset.kind === kind) && (!search || search.fits(at));
       if (hit) n++;
       r.hidden = !hit || (!allPolicies && n > PAGE);
+      highlight(r, hit && search);
     });
-    $('policy-count').textContent = n ? 'Showing ' + (allPolicies ? n : Math.min(PAGE, n)) + ' of ' + n + (n === 1 ? ' policy.' : ' policies.') : 'No policies match this selection.';
+    $('policy-count').textContent = n ? 'Showing ' + (allPolicies ? n : Math.min(PAGE, n)) + ' of ' + n + (n === 1 ? ' policy.' : ' policies.') : none('policies', search, chosen || level || kind);
     $('policy-more').hidden = allPolicies || n <= PAGE;
   }
 
   function list() {
-    var type = $('feed-type').value, ul = $('feed-list');
-    var hits = items.filter(function (i) {
+    var type = $('feed-type').value, ul = $('feed-list'), search = keyword('feed', items, itemText);
+    var hits = items.filter(function (i, at) {
       var parts = (i.domain_ids || []).concat(i.system_ids || []);
-      return (unsorted ? !(i.domain_ids || []).length : !chosen || parts.indexOf(chosen) >= 0) && (!type || i.type === type);
+      return (unsorted ? !(i.domain_ids || []).length : !chosen || parts.indexOf(chosen) >= 0) && (!type || i.type === type) && (!search || search.fits(at));
     });
     ul.textContent = '';
     hits.slice(0, shown).forEach(function (i) {
@@ -266,13 +354,15 @@
       if (i.status) add(p, 'span', i.status, 'feed-status');
       p.appendChild(document.createTextNode(' ' + i.source + (i.comments_close ? ' · Comments close ' + day(i.comments_close) : '')));
       add(d, 'p', (i.domain_ids || []).concat(i.system_ids || []).map(function (x) { return names[x]; }).join(', ') || 'Not yet classified', 'feed-note');
+      highlight(li, search);
     });
-    $('feed-count').textContent = hits.length ? 'Showing ' + Math.min(shown, hits.length) + ' of ' + hits.length + (hits.length === 1 ? ' item.' : ' items.') : 'No items match this selection.';
+    $('feed-count').textContent = hits.length ? 'Showing ' + Math.min(shown, hits.length) + ' of ' + hits.length + (hits.length === 1 ? ' item.' : ' items.') : none('items', search, chosen || unsorted || type);
     $('feed-more').hidden = hits.length <= shown;
   }
 
   function start(feed) {
     items = feed.items || [];
+    delete lists.feed;
     $('feed-checked').textContent = feed.checked_at ? 'Last checked ' + day(feed.checked_at) + '.' : 'The daily check has not started yet.';
     var box = $('feed-sources');
     (feed.sources || []).forEach(function (s) {
@@ -336,6 +426,8 @@
     var next = $('feed-list').children[n];
     if (next) next.querySelector('a').focus();
   });
+  onWords('policy', function () { allPolicies = false; policies(); });
+  onWords('feed', function () { shown = PAGE; list(); });
   $('policy-tools').hidden = false;
   var asked = (/[?&]system=([a-z-]+)/.exec(location.search) || [])[1]; // system pages link here with their own system chosen
   var also = (/[?&]with=([a-z-]+)/.exec(location.search) || [])[1];
