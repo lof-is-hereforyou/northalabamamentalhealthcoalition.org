@@ -1,0 +1,19 @@
+Name: Legislature's regular session opens
+Date: 2027-02-02
+Systems: All
+Source: Alabama Legislature https://beta.alaleg.gov/
+When it passes: Add the last day of the session, and the days of the budget hearings or votes if they are known.
+
+The Legislature's regular session opens.
+
+For Policy and governance: Bills on mental health, Medicaid and state agencies can be introduced from this date.
+For Financing and coverage; Treatment services: The Medicaid and mental health budgets for the next fiscal year are decided in this session.
+For Workforce: Provider rates and training funds for the next fiscal year are decided in this session.
+For Data, evaluation and quality: Reporting requirements can be added to the budget in this session.
+For Prevention and early intervention; Schools and child welfare: The state education budget, which includes school mental health funding, is decided in this session.
+For Crisis and acute care: The state budget for the next fiscal year, including crisis center funding, is decided in this session.
+For Community supports and recovery: Funding for civil commitment and residential services for the next fiscal year is decided in this session.
+For Courts, police and jails: Funding for crisis training, specialty courts and psychiatric beds is decided in this session.
+For Housing, transportation and basic needs: The state's program to help prevent evictions is funded in this budget.
+For Physical health care: The Medicaid budget for the next fiscal year is decided in this session.
+For Family, friends and community: Bills that affect families, such as consent and commitment laws, can be introduced from this date.

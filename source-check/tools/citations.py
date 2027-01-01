@@ -13,7 +13,7 @@ import json
 import re
 import subprocess
 import sys
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -47,19 +47,32 @@ def number(x):
     return hashlib.sha256("|".join(key(x)[:3]).encode()).hexdigest()[:8]
 
 
+def expire(steps, today):
+    """Steps with their files from dates/ worked out for the day, and one more step for each day a date dropped off the pages by itself."""
+    steps = list(steps)
+    for i, (commit, day, label, rows, dates) in enumerate(steps):
+        until = steps[i + 1][1] if i + 1 < len(steps) else (today + timedelta(1)).isoformat()
+        gone = {(d["day"] + timedelta(1)).isoformat() for d, _ in dates}
+        for when in [day, *sorted(g for g in gone if day < g < until)]:
+            yield commit, when, label, rows + [x for d, pages in dates if d["day"].isoformat() >= when for x in c.date_rows(d, pages)]
+
+
 def versions():
-    """Yields (short commit, day, version line, statements) for each published change, oldest first."""
-    seen = {}
-    for ln in git("log", "--date-order", "--reverse", "--format=%h %cI", "HEAD", "--", "systems/*.html", "policies/*.txt").split("\n"):
+    """Yields (short commit, day, version line, statements, dates) for each published change, oldest first."""
+    seen, read = {}, {}
+    for ln in git("log", "--date-order", "--reverse", "--format=%h %cI", "HEAD", "--", "systems/*.html", "policies/*.txt", "dates/*.txt").split("\n"):
         if not ln:
             continue
         commit, when = ln.split()
-        rows, label = [], ""
-        for f in git("ls-tree", "-r", commit, "systems/", "policies/").split("\n"):
-            m = re.match(r"\d+ blob (\w+)\t((?:systems/[^/]+\.html)|(?:policies/[^/]+\.txt))$", f)
+        rows, label, pages, files = [], "", {}, []
+        for f in git("ls-tree", "-r", commit, "systems/", "policies/", "dates/").split("\n"):
+            m = re.match(r"\d+ blob (\w+)\t((?:systems/[^/]+\.html)|(?:(?:policies|dates)/[^/]+\.txt))$", f)
             if not m:
                 continue
             blob, path = m.groups()
+            if path.startswith("dates/"):
+                files.append((blob, path))
+                continue
             if (blob, path) not in seen:
                 text, name = git("cat-file", "blob", blob), path.split("/")[1]
                 v = re.search(r"Version (\d+(?:\.\d+)*), \w+ \d+, \d{4}", text)
@@ -67,8 +80,19 @@ def versions():
             rows += seen[blob, path][0]
             if path == "systems/index.html":
                 label = seen[blob, path][1]
+                if blob not in read:
+                    read[blob] = c.build_dates.pages_in(git("cat-file", "blob", blob))
+                pages = read[blob]
+        dates = []
+        for blob, path in files:
+            if blob not in read:
+                read[blob] = git("cat-file", "blob", blob)
+            try:
+                dates.append((c.build_dates.parse(read[blob], path.split("/")[1], pages), pages))
+            except c.build_dates.Mistake:
+                pass  # a version with a mistake in it was never published
         day = datetime.fromisoformat(when.replace("Z", "+00:00")).astimezone(ZoneInfo("America/Chicago")).date().isoformat()
-        yield commit, day, label, rows
+        yield commit, day, label, rows, dates
 
 
 def history(steps):
@@ -91,7 +115,7 @@ def main():
     if git("rev-parse", "--is-shallow-repository").strip() == "true":
         sys.exit("This copy of the repository has no history. Run: git fetch --unshallow")
     titles = json.loads(TITLES.read_text(encoding="utf-8"))
-    now, past = history(versions())
+    now, past = history(expire(versions(), c.policy_build.today()))
     order = lambda r: (r["Page"] != "index.html", r["Page"])  # noqa: E731
     index = (c.ROOT / "systems" / "index.html").read_text(encoding="utf-8")
     names = {f: html.unescape(n) for f, n in re.findall(r'<li data-id="[^"]+"><a href="([^"]+)"[^>]*>([^<]+)</a>', index)}

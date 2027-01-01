@@ -4,3 +4,6 @@
 
 # GitHub assigns the monthly source check to this person, and emails them.
 /source-check/ @feelingsarereal
+
+# GitHub assigns the notice about a passed date to this person, and emails them.
+/dates/ @feelingsarereal

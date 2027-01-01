@@ -1,0 +1,7 @@
+Name: Court agreement on jail waits ends
+Date: 2027-01-31
+Systems: Policy and governance; Crisis and acute care; Courts, police and jails
+Source: Civil Rights Litigation Clearinghouse https://clearinghouse.net/case/18304/
+When it passes: Look for an extension. If there is one, change Date here, and Ends in policies/330-hunter-v-boswell-consent-decree.txt.
+
+Current end date of the federal court agreement on how long people may wait in jail for psychiatric treatment before trial. No extension was found as of December 30, 2026.

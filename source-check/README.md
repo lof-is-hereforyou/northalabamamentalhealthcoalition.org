@@ -1,15 +1,17 @@
-# Source check
+# Monthly review and source check
 
 The words and figures on the [systems pages](https://northalabamamentalhealthcoalition.org/systems/) are written by hand. Once a
-month GitHub opens every source they link to and tells you what needs a look. It uses fixed rules, with no AI. **It never changes a page.**
+month GitHub opens every source they link to, and opens one issue for the monthly review: look for new dates, check every page, and
+look at the sources it lists. It uses fixed rules, with no AI. **It never changes a page.**
 
 ## What you get
 
 On the 5th of each month GitHub opens one issue and assigns it to the person named in
-[`.github/CODEOWNERS`](../.github/CODEOWNERS), which sends them an email. If nothing needs a person, there is no issue and no email.
+[`.github/CODEOWNERS`](../.github/CODEOWNERS), which sends them an email. It comes every month, also when every source is fine.
 
 | Part of the issue | What it means |
 |---|---|
+| The review | The steps to take each month, from [`monthly.md`](monthly.md), and the dates now on the pages. Edit that file to change the steps |
 | New editions | A yearly report should have a new edition, or has one. It names the pages that use the old figures |
 | Broken links | The source is gone, or its site has not answered for about a month |
 | Changed sources | A figure we quote is no longer in the source, the text our words rest on has changed, or a PDF was replaced |
@@ -18,7 +20,8 @@ On the 5th of each month GitHub opens one issue and assigns it to the person nam
 
 ## What you do
 
-1. Open each source in the list and compare it with the words shown under it.
+1. Take the steps under **The review**. New dates go in [`dates/`](../dates/README.md). Then open each source in the list and compare it
+   with the words shown under it.
 2. If the page is wrong, correct it. A figure can appear in several places, and the issue lists them. "Systems map" means the list of
    connections in `systems/index.html`.
 3. After you use a new edition, correct **We use**, **Find** and **Look from** in [`yearly.txt`](yearly.txt). If the report is not out
@@ -55,6 +58,7 @@ Do not edit these files, because the next run replaces them. Change the page ins
 - In a PDF it can only tell when a figure disappears or the text changes, not why.
 - If a report gets a new web address, only `yearly.txt` brings it up.
 - The Policy in effect list has its own weekly check. See [`policies/README.md`](../policies/README.md).
+- It cannot find new dates, new programs or new policies that no page mentions yet. That is what the review is for.
 
 ## Run it now
 

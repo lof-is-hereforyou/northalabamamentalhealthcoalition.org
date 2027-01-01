@@ -1,5 +1,5 @@
 # The monthly check of the sources behind the systems pages. Uses fixed rules, no AI. How it works: source-check/README.md
-# It opens one GitHub issue when something needs a person. It never changes a page.
+# It opens one GitHub issue, the monthly review: new dates, the pages, and sources that need a look. It never changes a page.
 name: Source check
 
 on:

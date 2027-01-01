@@ -107,17 +107,29 @@ class Citations(unittest.TestCase):
         self.assertIn(("301 people in 2026.", "1.1 (bbb)"), [(r["Statement"], r["Since version"]) for r in now])
         self.assertEqual(len(now), 2)
 
+    def test_a_date_that_passed_moves_to_the_history(self):
+        pages = {"Workforce": "workforce.html"}
+        d = c.build_dates.parse(f"Name: Opens\nDate: 2027-02-02\nSystems: All\nSource: Agency {A}\n\nIt opens.\n", "x.txt", pages)
+        steps = [("aaa", "2027-01-01", "1.0", [], [(d, pages)])]
+        now, past = citations.history(citations.expire(steps, date(2027, 2, 2)))
+        self.assertEqual(([r["Statement"] for r in now], past), (["It opens."], []))
+        now, past = citations.history(citations.expire(steps, date(2027, 3, 5)))
+        self.assertEqual((now, [r["Removed on"] for r in past]), ([], ["2027-02-03"]))
+
 
 class Issue(unittest.TestCase):
     def write(self, found=None, due=(), wrong=(), day=DAY, **kw):
         return c.write(day, list(due), {"broken": [], "changed": [], "other": [], "hand": [], **(found or {})}, said(), list(wrong), "o/r", **kw)
 
-    def test_nothing_to_do_means_no_issue(self):
-        self.assertIsNone(self.write({"other": [B], "hand": [A]}))
+    def test_the_review_comes_even_when_the_sources_are_fine(self):
+        title, body = self.write({"other": [B], "hand": [A]}, review="Look for new dates")
+        self.assertEqual(title, "Monthly review, February 2027: new dates")
+        self.assertIn("Look for new dates", body)
+        self.assertIn("Nothing needs a look this month", body)
 
     def test_says_what_to_do_and_where(self):
         title, body = self.write({"broken": [(A, "error 404")]}, due=[{**ENTRY, "out": True, "Try": "https://a.example/n", "uses": said()[A]}])
-        self.assertEqual(title, "Source check, February 2027: 1 new edition to look for, 1 broken link")
+        self.assertEqual(title, "Monthly review, February 2027: new dates, 1 new edition to look for, 1 broken link")
         for w in ("It is out", "259 people in 2025.", "supports.html#figures", "error 404", "Close issue"):
             self.assertIn(w, body)
 

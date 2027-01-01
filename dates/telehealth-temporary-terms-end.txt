@@ -1,0 +1,8 @@
+Name: Temporary telehealth prescribing terms end
+Date: 2027-08-15
+Systems: Treatment services
+Source: Drug Enforcement Administration, December 2026 https://www.dea.gov/press-releases/2026/12/02/dea-finalizes-special-registration-for-telemedicine-establishing
+Source: Center for Connected Health Policy, December 2026 https://www.cchpca.org/2026/12/2026-DEA-Special-Telehealth-Registrations-Fact-FINAL.pdf
+When it passes: Look for another extension. If there is none, delete this file.
+
+Last day prescribers may use the current temporary terms for controlled medicines by telehealth. After that they need a pending application for special registration, unless an in-person visit or another exception applies.

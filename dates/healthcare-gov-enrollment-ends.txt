@@ -1,0 +1,7 @@
+Name: HealthCare.gov enrollment ends
+Date: 2027-01-31
+Systems: Financing and coverage; Treatment services; Physical health care
+Source: healthinsurance.org, Alabama https://www.healthinsurance.org/aca-marketplace/alabama/
+When it passes: Change Date to the day the next enrollment period opens or ends, and correct the words.
+
+Extended enrollment through HealthCare.gov ends. This is the last day to sign up for 2027 coverage without a special reason, such as losing other insurance.

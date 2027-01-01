@@ -2,7 +2,8 @@
 """The monthly check of the sources behind the systems pages. Runs in GitHub Actions. Uses fixed rules, no AI.
 
 It opens every source linked on the systems pages, and reads yearly.txt to see which yearly reports should have a
-new edition. It writes one GitHub issue with what needs a person. It never changes a page.
+new edition. It writes one GitHub issue each month: the review steps in monthly.md, the dates still ahead, and the
+sources that need a person. It never changes a page.
 
     python3 source-check/tools/source_check.py --dry-run    print the issue instead of opening it; saves nothing
     python3 source-check/tools/source_check.py --list       only read the pages and yearly.txt; opens no sites
@@ -23,11 +24,13 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-sys.path.insert(0, str(ROOT / "policies" / "tools"))
+sys.path[:0] = [str(ROOT / "policies" / "tools"), str(ROOT / "dates" / "tools")]
 import build as policy_build  # noqa: E402
+import build_dates  # noqa: E402
 import check as policy_check  # noqa: E402 - the weekly policy check already knows how to read a web page or a PDF
 
 YEARLY = ROOT / "source-check" / "yearly.txt"
+MONTHLY = ROOT / "source-check" / "monthly.md"  # the steps a person takes each month
 SITE = "https://northalabamamentalhealthcoalition.org/systems/"
 MEMORY = "source-checks"      # the branch that remembers what each source said last time
 LABEL = "source check"        # marks its issues
@@ -56,7 +59,7 @@ class Page(HTMLParser):
         a = dict(attrs)
         box = {"tag": tag, "text": [], "links": [], "hold": tag in self.HOLD or a.get("role") == "cell",
                "quiet": "src" in (a.get("class") or "").split() or (a.get("class") or "") == "lbl" or tag in ("script", "style"),
-               "skip": a.get("id") == "policy-list"}  # the weekly policy check looks after these
+               "skip": a.get("id") == "policy-list" or a.get("data-built") == "dates"}  # kept as files in policies/ and dates/
         if tag == "section" and a.get("id"):
             self.section = a["id"]
         if tag in ("h2", "h3", "dt"):
@@ -126,9 +129,17 @@ def read_page(name, text):
     return out
 
 
-def statements(folder=ROOT / "systems"):
-    """{address: [statements]} for every source on the systems pages."""
+def date_rows(d, pages):
+    """What one file in dates/ says on each of its pages."""
+    return [{"page": pages[s], "id": "dates", "place": build_dates.shown(d), "label": label, "url": url, "text": build_dates.words(d, s)}
+            for s in d["systems"] for label, url in d["sources"]]
+
+
+def statements(folder=ROOT / "systems", dates=(), pages=None):
+    """{address: [statements]} for every source on the systems pages, and for the dates still ahead."""
     out = {}
+    for x in (x for d in dates for x in date_rows(d, pages)):
+        out.setdefault(x["url"], []).append(x)
     for f in sorted(folder.glob("*.html")):
         for x in read_page(f.name, f.read_text(encoding="utf-8")):
             if x["url"]:
@@ -320,8 +331,16 @@ def count(n, one, many=None):
     return f"{n} {one if n == 1 else many or one + 's'}"
 
 
-def write(day, due, found, said, wrong, repo, first=False):
-    """The title and text of the issue, or None if there is nothing for a person to do."""
+def date_part(dates, pages, repo):
+    """The dates still ahead, and the pages with fewer than two."""
+    rows = [f"- {build_dates.shown(d)}: [{safe(d['Name'])}](https://github.com/{repo}/blob/main/dates/{d['file']})" for d in dates]
+    few = [s for s in pages if sum(s in d["systems"] for d in dates) < 2]
+    return ("### Dates on the pages now\n\n" + ("\n".join(rows) or "None.")
+            + (f"\n\nPages with one date or none: {'; '.join(few)}." if few else ""))
+
+
+def write(day, due, found, said, wrong, repo, first=False, review=""):
+    """The title and text of the issue."""
     hand = found["hand"] if first or day.month in HAND_MONTHS else []
     parts, short = [], []
     if due:
@@ -357,14 +376,13 @@ def write(day, due, found, said, wrong, repo, first=False):
         rows = [f"- [ ] {u} (" + ", ".join(sorted({f'`{x["page"]}`' for x in said[u]})) + ")" for u in hand]
         parts.append("## Open by hand\n\nThese sites turn away automatic checks, so nobody would notice a broken link. They are listed in January and July.\n\n"
                      f"<details><summary>Show the {len(hand)} links</summary>\n\n" + "\n".join(rows) + "\n\n</details>")
-    if not parts:
-        return None
-    head = ("The monthly check of the sources behind the [systems pages](" + SITE + "). Nothing on the site has changed. "
+    parts.insert(0, "## The review\n\n" + review + "\n\n### 3. Check the sources\n\n" + ("Each part below needs a look." if parts else "Nothing needs a look this month."))
+    head = ("The monthly review of the [systems pages](" + SITE + "). Nothing on the site has changed by itself. "
             f"**When you are done, press Close issue.** How it works: [source-check/README.md](https://github.com/{repo}/blob/main/source-check/README.md)\n\n")
     body = head + "\n\n".join(parts)
     if len(body) > MOST:
         body = body[:MOST].rsplit("\n", 1)[0] + "\n\nThe list was too long for one issue. The rest is in the run: Actions, Source check, latest run."
-    return f"Source check, {day:%B %Y}: " + ", ".join(short), body
+    return f"Monthly review, {day:%B %Y}: " + ", ".join(["new dates", *short]), body
 
 
 # ---------------------------------------------------------------- GitHub
@@ -410,7 +428,9 @@ def main():
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--list", action="store_true")
     args, day = ap.parse_args(), policy_build.today()
-    said = statements()
+    pages = build_dates.pages_in((ROOT / "systems" / "index.html").read_text(encoding="utf-8"))
+    dates = build_dates.ahead(build_dates.load(pages), day)
+    said = statements(dates=dates, pages=pages)
     entries, wrong = yearly(YEARLY.read_text(encoding="utf-8"))
     if args.list:
         due, more = editions(entries, said, lambda u: {}, day)
@@ -424,7 +444,8 @@ def main():
     if not found["read"]:
         print("::error::No source could be read, so nothing was compared.")
         return 1
-    issue = write(day, due, found, said, wrong + more, os.environ.get("GITHUB_REPOSITORY", "lof-is-hereforyou/northalabamamentalhealthcoalition.org"), first=not memory)
+    issue = write(day, due, found, said, wrong + more, os.environ.get("GITHUB_REPOSITORY", "lof-is-hereforyou/northalabamamentalhealthcoalition.org"), first=not memory,
+                  review=MONTHLY.read_text(encoding="utf-8").strip() + "\n\n" + date_part(dates, pages, os.environ.get("GITHUB_REPOSITORY", "lof-is-hereforyou/northalabamamentalhealthcoalition.org")))
     text = (f"## Source check, {policy_build.long_date(day)}\n\n{len(said)} sources: {found['read']} read, {len(found['hand'])} that only a person can open, "
             f"{len(found['broken'])} broken, {len(found['changed'])} changed. {len(due)} new editions to look for.\n\n"
             + ("Changed in places that our pages do not seem to rest on:\n" + "\n".join(f"- {u}" for u in found["other"]) + "\n" if found["other"] else "")
@@ -433,13 +454,12 @@ def main():
     print(text)
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
-            f.write(text + ("\n" + issue[1] if issue else "\nNothing for a person to do.\n"))
+            f.write(text + "\n" + issue[1])
     ok = True
     if args.dry_run:
-        print("\n".join(issue) if issue else "Nothing for a person to do.")
+        print("\n".join(issue))
     else:
-        if issue:
-            ok = report(*issue)
+        ok = report(*issue)
         remember(fresh)  # only after the issue is open, so a change is never lost
     return 0 if ok else 1
 

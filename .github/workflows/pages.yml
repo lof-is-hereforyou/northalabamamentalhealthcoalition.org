@@ -11,7 +11,7 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: "20 7 * * *" # once a day, just after midnight Central, so start and end dates in the policy list show on time
+    - cron: "20 7 * * *" # once a day, just after midnight Central, so the policy list and Dates ahead turn over on time
   workflow_dispatch:
 
 permissions:
@@ -34,7 +34,7 @@ jobs:
           mkdir _site
           rsync -a \
             --exclude='.git/' --exclude='.github/' --exclude='_site/' \
-            --exclude='_editor/' --exclude='notes/' --exclude='/policies/' --exclude='/source-check/' \
+            --exclude='_editor/' --exclude='notes/' --exclude='/policies/' --exclude='/dates/' --exclude='/source-check/' \
             --exclude='*.command' --exclude='*.py' --exclude='*.md' \
             --exclude='.gitignore' --exclude='.DS_Store' \
             ./ _site/
@@ -45,9 +45,13 @@ jobs:
       - name: Write the policy list into the systems page
         run: python3 policies/tools/build.py _site/systems/index.html
 
+      # Dates ahead is kept the same way, in dates/. A date that has passed is left out here.
+      - name: Write the dates into the systems pages
+        run: python3 dates/tools/build_dates.py _site/systems
+
       - name: Check that nothing private is in the upload
         run: |
-          if find _site \( -path '_site/_editor*' -o -path '_site/notes*' -o -path '_site/policies*' -o -path '_site/source-check*' -o -name '*.command' -o -name '*.py' -o -name '*.md' \) | grep .; then
+          if find _site \( -path '_site/_editor*' -o -path '_site/notes*' -o -path '_site/policies*' -o -path '_site/dates*' -o -path '_site/source-check*' -o -name '*.command' -o -name '*.py' -o -name '*.md' \) | grep .; then
             echo "Private files found in the upload; stopping." >&2
             exit 1
           fi

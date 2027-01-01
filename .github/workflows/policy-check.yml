@@ -27,7 +27,7 @@ jobs:
       # GitHub stops scheduled runs in a repository with no activity for 60 days. This restarts that clock.
       - name: Keep the schedules on
         run: |
-          for w in policy-check.yml pages.yml source-check.yml; do gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/$w/enable"; done
+          for w in policy-check.yml pages.yml source-check.yml dates-check.yml citations.yml; do gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/$w/enable"; done
       - uses: actions/checkout@v4
         with:
           ref: main

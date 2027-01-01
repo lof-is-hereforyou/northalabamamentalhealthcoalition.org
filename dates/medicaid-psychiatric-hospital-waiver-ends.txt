@@ -1,0 +1,7 @@
+Name: Medicaid psychiatric hospital waiver ends
+Date: 2027-05-19
+Systems: Financing and coverage
+Source: Centers for Medicare & Medicaid Services, 2025 https://www.medicaid.gov/medicaid/section-1115-demonstrations/downloads/al-smi-stcs-mntrng-rdsgn-ovrly-ltr-06252025.pdf
+When it passes: Look for an extension. If there is one, change Date here, and the matching file in policies/.
+
+Current end date of the federal waiver that lets Medicaid pay for adult care in certain psychiatric hospitals. It covers only hospitals in Mobile and Baldwin counties.

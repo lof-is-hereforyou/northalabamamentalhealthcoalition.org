@@ -1,9 +1,9 @@
-# Checks the policy files in a pull request, so a mistake shows before it is merged.
+# Checks the policy and date files in a pull request, so a mistake shows before it is merged.
 name: Policy files
 
 on:
   pull_request:
-    paths: ["policies/**", "systems/index.html"]
+    paths: ["policies/**", "dates/**", "systems/*.html"]
 
 permissions:
   contents: read
@@ -15,3 +15,5 @@ jobs:
       - uses: actions/checkout@v4
       - run: python3 policies/tools/build.py --check
       - run: python3 -m unittest discover -s policies/tools
+      - run: python3 dates/tools/build_dates.py --check
+      - run: python3 -m unittest discover -s dates/tools

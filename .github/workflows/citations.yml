@@ -5,7 +5,9 @@ name: Citations list
 on:
   push:
     branches: [main]
-    paths: ["systems/*.html", "policies/*.txt", "source-check/titles.json", "source-check/tools/**", ".github/workflows/citations.yml"]
+    paths: ["systems/*.html", "policies/*.txt", "dates/*.txt", "dates/tools/**", "source-check/titles.json", "source-check/tools/**", ".github/workflows/citations.yml"]
+  schedule:
+    - cron: "20 13 5 * *" # once a month, so dates that have passed move to the history
   workflow_dispatch:
 
 permissions:
