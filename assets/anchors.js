@@ -58,3 +58,10 @@
   window.addEventListener('load', function () { again(); setTimeout(again, 300); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(again);
 })();
+
+/* Stay Informed, "On this page": names the latest minutes, read from the latest-meeting card
+   lower on the page, so nobody has to update the date by hand. */
+(function () {
+  var line = document.querySelector('.on-page .latest-date'), card = document.querySelector('.latest-minutes h3');
+  if (line && card) line.textContent = 'Published minutes since 2022. The latest is ' + card.textContent.trim();
+})();

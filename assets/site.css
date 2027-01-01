@@ -187,7 +187,7 @@ details.year { border-top: 1px solid var(--rule); padding: 0.75rem 0; }
 details.year summary { cursor: pointer; font-family: var(--display); font-weight: 700; font-size: 1.2rem; color: var(--ink-strong); }
 /* Minutes (2026-12-15): latest meeting card, short date links, a small PDF tag instead of plain text. */
 .latest-minutes { background: #fff; border: 1px solid var(--rule); border-left: 5px solid var(--amber); border-radius: 10px; padding: 1.25rem 1.5rem; margin: 1.5rem 0 1.75rem; max-width: 46rem; }
-.latest-minutes .eyebrow { margin: 0 0 0.2rem; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gray); }
+.latest-minutes .eyebrow, .page-top .eyebrow { margin: 0 0 0.2rem; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gray); }
 .latest-minutes h3 { margin: 0 0 0.5rem; font-size: 1.5rem; }
 .latest-minutes .latest-topic { margin: 0 0 1rem; }
 .latest-minutes .latest-action { margin: 0; }
@@ -546,3 +546,43 @@ html { scroll-padding-top: 6rem; }
 .map-group a:hover { border-color: var(--blue-deep); color: var(--blue-deep); }
 .map-group.around li:last-child:nth-child(odd) { grid-column: 1 / -1; }
 @media (max-width: 60rem) { .systems-intro { grid-template-columns: minmax(0, 1fr); } }
+
+/* Stay Informed, top of the page: the title and links to each section in two groups (left two
+   thirds) beside the meeting card (right third). Narrow screens stack them, meeting card first. */
+.page-top { display: grid; gap: 2rem; }
+.page-top h1 { margin: 0; }
+.page-top .meeting-box .next-date-text { display: block; }
+.page-top .meeting-box .nd-date, .page-top .meeting-box .nd-time { display: block; white-space: normal; }
+.on-page h2 { font-size: 1.3rem; margin: 0 0 0.6rem; }
+.on-page ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid #C3CAD4; }
+.on-page ul + h2 { margin-top: 2.25rem; }
+.on-page li { position: relative; max-width: none; margin: 0; padding: 0.8rem 0; border-bottom: 1px solid #C3CAD4; }
+.on-page li a { font-family: var(--display); font-size: 1.1rem; font-weight: 700; }
+.on-page li a::after { content: ""; position: absolute; inset: 0; } /* the whole row is the link */
+.on-page li a:hover { background: transparent; }
+.on-page li:hover { background: rgba(240, 160, 75, 0.08); }
+.on-page li a:focus-visible { outline: none; }
+.on-page li a:focus-visible::after { outline: 3px solid var(--ink-strong); outline-offset: 2px; border-radius: 2px; }
+.on-page li span { display: block; margin-top: 0.1rem; }
+@media (min-width: 60rem) {
+  .page-top { grid-template-columns: minmax(0, 2fr) minmax(20.5rem, 1fr); column-gap: 3rem; align-items: start; }
+  .page-top { grid-template-rows: auto 1fr; row-gap: 2rem; }
+  .page-top h1 { grid-column: 1; grid-row: 1; }
+  .page-top .on-page { grid-column: 1; grid-row: 2; }
+  .page-top .meeting-box { grid-column: 2; grid-row: 1 / span 2; margin-top: 0.5rem; } /* its top edge lines up with the top of the title's letters */
+}
+/* The systems of care section sits on the cream band, so its cream box needs a white ground. */
+.alt .map-group.care { background: #fff; box-shadow: inset 0 0 0 1px var(--amber-soft); }
+/* Meeting minutes: the search box sits to the right of the heading and intro, in line with the
+   slide below it. Under the intro on narrower screens. */
+#minutes .mx-search { max-width: 30rem; margin: 0 0 1.75rem; }
+#minutes .mx-row { flex-wrap: nowrap; }
+#minutes .mx-row input { flex: 1 1 0; min-width: 0; }
+@media (min-width: 64rem) {
+  #minutes > .wrap:has(> .mx-search) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(18rem, 27rem); column-gap: 3.5rem; }
+  #minutes > .wrap:has(> .mx-search) > details { grid-column: 1 / -1; }
+  #minutes > .wrap:has(> .mx-search) > h2,
+  #minutes > .wrap:has(> .mx-search) > p,
+  #minutes > .wrap:has(> .mx-search) > .latest-minutes { grid-column: 1; }
+  #minutes > .wrap > .mx-search { grid-column: 2; grid-row: 1 / span 2; align-self: end; max-width: none; margin-bottom: 1.5rem; }
+}
